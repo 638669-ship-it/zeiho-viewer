@@ -1,8 +1,16 @@
 {
+  "57/03/00.htm": {
+    "bytes": 5893,
+    "encoding": "cp932",
+    "fetched_at": "2026-11-01T23:20:53+00:00",
+    "replacement_chars": 0,
+    "status": 200,
+    "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/03/00.htm"
+  },
   "57/08/04.htm": {
     "bytes": 4276,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:00+00:00",
+    "fetched_at": "2026-11-01T23:20:54+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/08/04.htm"
@@ -10,79 +18,79 @@
   "57/08/06.htm": {
     "bytes": 6931,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:02+00:00",
+    "fetched_at": "2026-11-01T23:20:56+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/08/06.htm"
   },
   "57/10/00.htm": {
-    "bytes": 8640,
+    "bytes": 8780,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:04+00:00",
+    "fetched_at": "2026-11-01T23:20:59+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/00.htm"
   },
   "57/10/01.htm": {
-    "bytes": 18944,
+    "bytes": 21739,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:03+00:00",
+    "fetched_at": "2026-11-01T23:20:57+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/01.htm"
   },
   "57/10/04.htm": {
-    "bytes": 7867,
+    "bytes": 8233,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:08+00:00",
+    "fetched_at": "2026-11-01T23:21:03+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/04.htm"
   },
   "57/10/04_2.htm": {
-    "bytes": 9878,
+    "bytes": 9898,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:07+00:00",
+    "fetched_at": "2026-11-01T23:21:01+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/04_2.htm"
   },
   "57/10/05_4.htm": {
-    "bytes": 12281,
+    "bytes": 12429,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:11+00:00",
+    "fetched_at": "2026-11-01T23:21:05+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/05_4.htm"
   },
   "57/10/05_6.htm": {
-    "bytes": 8583,
+    "bytes": 8797,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:09+00:00",
+    "fetched_at": "2026-11-01T23:21:04+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/05_6.htm"
   },
   "57/10/06.htm": {
-    "bytes": 7967,
+    "bytes": 8051,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:13+00:00",
+    "fetched_at": "2026-11-01T23:21:08+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/06.htm"
   },
   "57/10/07.htm": {
-    "bytes": 12642,
+    "bytes": 12830,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:05+00:00",
+    "fetched_at": "2026-11-01T23:21:00+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/07.htm"
   },
   "57/10/08.htm": {
-    "bytes": 4969,
+    "bytes": 4985,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:12+00:00",
+    "fetched_at": "2026-11-01T23:21:07+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/10/08.htm"
@@ -90,23 +98,23 @@
   "57/11/01.htm": {
     "bytes": 7941,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:15+00:00",
+    "fetched_at": "2026-11-01T23:21:10+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/11/01.htm"
   },
   "57/11/08.htm": {
-    "bytes": 9393,
+    "bytes": 9564,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:16+00:00",
+    "fetched_at": "2026-11-01T23:21:11+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/11/08.htm"
   },
   "57/11/09.htm": {
-    "bytes": 5929,
+    "bytes": 6130,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:17+00:00",
+    "fetched_at": "2026-11-01T23:21:12+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/11/09.htm"
@@ -114,15 +122,15 @@
   "57/11/10.htm": {
     "bytes": 4490,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:19+00:00",
+    "fetched_at": "2026-11-01T23:21:14+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/11/10.htm"
   },
   "57/12/01.htm": {
-    "bytes": 20279,
+    "bytes": 20296,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:20+00:00",
+    "fetched_at": "2026-11-01T23:21:15+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/12/01.htm"
@@ -130,7 +138,7 @@
   "57/12/02.htm": {
     "bytes": 7943,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:21+00:00",
+    "fetched_at": "2026-11-01T23:21:16+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/12/02.htm"
@@ -138,7 +146,7 @@
   "57/13/03.htm": {
     "bytes": 6245,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:22+00:00",
+    "fetched_at": "2026-11-01T23:21:18+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/13/03.htm"
@@ -146,7 +154,7 @@
   "57/14/02.htm": {
     "bytes": 6553,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:24+00:00",
+    "fetched_at": "2026-11-01T23:21:19+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/14/02.htm"
@@ -162,7 +170,7 @@
   "57/20/06.htm": {
     "bytes": 5302,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:26+00:00",
+    "fetched_at": "2026-11-01T23:21:21+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/20/06.htm"
@@ -170,7 +178,7 @@
   "57/24/01.htm": {
     "bytes": 6275,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:28+00:00",
+    "fetched_at": "2026-11-01T23:21:22+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/24/01.htm"
@@ -178,15 +186,15 @@
   "57/25/00.htm": {
     "bytes": 4109,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:29+00:00",
+    "fetched_at": "2026-11-01T23:21:23+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/25/00.htm"
   },
   "57/25/01.htm": {
-    "bytes": 8332,
+    "bytes": 8606,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:30+00:00",
+    "fetched_at": "2026-11-01T23:21:25+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/25/01.htm"
@@ -194,7 +202,7 @@
   "57/27/01.htm": {
     "bytes": 4866,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:31+00:00",
+    "fetched_at": "2026-11-01T23:21:26+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/27/01.htm"
@@ -202,15 +210,15 @@
   "57/28/01.htm": {
     "bytes": 5264,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:33+00:00",
+    "fetched_at": "2026-11-01T23:21:27+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/28/01.htm"
   },
   "57/28/02.htm": {
-    "bytes": 8214,
+    "bytes": 8109,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:34+00:00",
+    "fetched_at": "2026-11-01T23:21:29+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/28/02.htm"
@@ -218,7 +226,7 @@
   "57/28/02_2.htm": {
     "bytes": 4193,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:35+00:00",
+    "fetched_at": "2026-11-01T23:21:30+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/28/02_2.htm"
@@ -226,15 +234,15 @@
   "57/28/03.htm": {
     "bytes": 5930,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:37+00:00",
+    "fetched_at": "2026-11-01T23:21:32+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/28/03.htm"
   },
   "57/28/04.htm": {
-    "bytes": 46795,
+    "bytes": 46517,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:38+00:00",
+    "fetched_at": "2026-11-01T23:21:33+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/28/04.htm"
@@ -242,7 +250,7 @@
   "57/29/02.htm": {
     "bytes": 8940,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:39+00:00",
+    "fetched_at": "2026-11-01T23:21:34+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/29/02.htm"
@@ -250,23 +258,23 @@
   "57/40/01.htm": {
     "bytes": 31588,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:41+00:00",
+    "fetched_at": "2026-11-01T23:21:36+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/40/01.htm"
   },
   "57/41/01.htm": {
-    "bytes": 52549,
+    "bytes": 53426,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:42+00:00",
+    "fetched_at": "2026-11-01T23:21:37+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/01.htm"
   },
   "57/41/02.htm": {
-    "bytes": 5729,
+    "bytes": 5612,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:43+00:00",
+    "fetched_at": "2026-11-01T23:21:39+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/02.htm"
@@ -282,7 +290,7 @@
   "57/41/03_2.htm": {
     "bytes": 5477,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:46+00:00",
+    "fetched_at": "2026-11-01T23:21:40+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/03_2.htm"
@@ -290,7 +298,7 @@
   "57/41/03_4.htm": {
     "bytes": 4499,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:47+00:00",
+    "fetched_at": "2026-11-01T23:21:41+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/03_4.htm"
@@ -298,7 +306,7 @@
   "57/41/04.htm": {
     "bytes": 7081,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:48+00:00",
+    "fetched_at": "2026-11-01T23:21:43+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/04.htm"
@@ -306,7 +314,7 @@
   "57/41/04_2.htm": {
     "bytes": 6585,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:50+00:00",
+    "fetched_at": "2026-11-01T23:21:44+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/04_2.htm"
@@ -314,7 +322,7 @@
   "57/41/04_3.htm": {
     "bytes": 5374,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:51+00:00",
+    "fetched_at": "2026-11-01T23:21:45+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/04_3.htm"
@@ -322,7 +330,7 @@
   "57/41/15.htm": {
     "bytes": 4932,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:52+00:00",
+    "fetched_at": "2026-11-01T23:21:47+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/15.htm"
@@ -330,7 +338,7 @@
   "57/41/15_5.htm": {
     "bytes": 5260,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:54+00:00",
+    "fetched_at": "2026-11-01T23:21:48+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/15_5.htm"
@@ -338,7 +346,7 @@
   "57/41/17.htm": {
     "bytes": 5731,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:56+00:00",
+    "fetched_at": "2026-11-01T23:21:51+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/17.htm"
@@ -346,7 +354,7 @@
   "57/41/17_2.htm": {
     "bytes": 4683,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:57+00:00",
+    "fetched_at": "2026-11-01T23:21:52+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/17_2.htm"
@@ -354,7 +362,7 @@
   "57/41/17_3.htm": {
     "bytes": 4493,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:59+00:00",
+    "fetched_at": "2026-11-01T23:21:54+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/17_3.htm"
@@ -362,7 +370,7 @@
   "57/41/17_4.htm": {
     "bytes": 4279,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:55:55+00:00",
+    "fetched_at": "2026-11-01T23:21:49+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/17_4.htm"
@@ -370,7 +378,7 @@
   "57/41/18.htm": {
     "bytes": 4277,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:56:03+00:00",
+    "fetched_at": "2026-11-01T23:21:58+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/18.htm"
@@ -378,23 +386,23 @@
   "57/41/19.htm": {
     "bytes": 5402,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:56:00+00:00",
+    "fetched_at": "2026-11-01T23:21:55+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/19.htm"
   },
   "57/41/19_3.htm": {
-    "bytes": 6637,
+    "bytes": 8533,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:56:04+00:00",
+    "fetched_at": "2026-11-01T23:21:59+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/19_3.htm"
   },
   "57/41/19_4.htm": {
-    "bytes": 8327,
+    "bytes": 8203,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:56:05+00:00",
+    "fetched_at": "2026-11-01T23:22:00+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/19_4.htm"
@@ -402,7 +410,7 @@
   "57/41/19_5.htm": {
     "bytes": 5243,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:56:07+00:00",
+    "fetched_at": "2026-11-01T23:22:02+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/19_5.htm"
@@ -410,23 +418,23 @@
   "57/41/20.htm": {
     "bytes": 5459,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:56:01+00:00",
+    "fetched_at": "2026-11-01T23:21:56+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/20.htm"
   },
   "57/fusoku/01.htm": {
-    "bytes": 38933,
+    "bytes": 40060,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:56:08+00:00",
+    "fetched_at": "2026-11-01T23:22:03+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/fusoku/01.htm"
   },
   "57/zenbun/01.htm": {
-    "bytes": 13432,
+    "bytes": 13583,
     "encoding": "cp932",
-    "fetched_at": "2026-07-16T03:54:59+00:00",
+    "fetched_at": "2026-11-01T23:20:52+00:00",
     "replacement_chars": 0,
     "status": 200,
     "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/zenbun/01.htm"
