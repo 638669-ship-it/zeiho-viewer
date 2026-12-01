@@ -30,7 +30,12 @@ function esc(s) {
 }
 
 async function getJSON(path) {
-  const r = await fetch(`${DATA}/${path}`, { cache: 'force-cache' });
+  // index.json は毎回サーバに確かめる（月次更新を確実に拾う）。
+  // それ以外は生成日を付けて読み、更新があった月だけ取り直させる。
+  const url = path === 'index.json'
+    ? `${DATA}/index.json`
+    : `${DATA}/${path}?v=${encodeURIComponent((INDEX && INDEX.built_at) || '')}`;
+  const r = await fetch(url, { cache: path === 'index.json' ? 'no-cache' : 'force-cache' });
   if (!r.ok) throw new Error(`${path} が読み込めませんでした（${r.status}）`);
   return r.json();
 }
