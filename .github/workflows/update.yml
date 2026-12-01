@@ -32,6 +32,7 @@ jobs:
     permissions:
       contents: write
       issues: write   # 失敗を Issue で知らせる（下記「通知のしくみ」を参照）
+      actions: write  # 自分自身を「有効」と届け出る（下記「止められないためのしくみ」）
 
     steps:
       - uses: actions/checkout@v4
@@ -159,6 +160,16 @@ jobs:
         run: |
           echo "通知のテストです。検収が落ちたときと同じ経路で知らせます。"
           exit 1
+
+      # ── 止められないためのしくみ ──────────────────────────────────
+      # GitHub は、リポジトリに60日間動きがないと定期実行を自動で止める。
+      # このワークフロー自身の push は「動き」に数えられず、2026-11-02 に一度止められた。
+      # 毎回の最後に自分自身を「有効」と届け出て、60日の数え直しをさせる。
+      - name: 定期実行を有効のまま保つ
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable" && echo "定期実行を有効のまま保ちました" >> "$GITHUB_STEP_SUMMARY"
 
       - name: 検知結果を成果物として残す
         if: always()
