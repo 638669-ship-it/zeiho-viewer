@@ -9,9 +9,9 @@
   "item_by_strong": false,
   "compose_kankei": false,
   "item_by_jo": false,
-  "published_as_of": "令和8年6月30日付改正分まで更新",
-  "listed_at": "2026-08-12T20:51:29+00:00",
-  "page_count": 257,
+  "published_as_of": "令和8年8月7日付改正分まで更新",
+  "listed_at": "2026-12-02T16:02:29+00:00",
+  "page_count": 258,
   "pages": [
     {
       "path": "zenbun/01.htm",
@@ -1718,6 +1718,14 @@
       ]
     },
     {
+      "path": "18/18_02_03_2.htm",
+      "url": "https://www.nta.go.jp/law/tsutatsu/kihon/hojin/18/18_02_03_2.htm",
+      "anchors": [],
+      "labels": [
+        "第3款の2　国別特別税額控除等相当額がある場合の国別実効税率等の計算の特例"
+      ]
+    },
+    {
       "path": "18/18_02_04.htm",
       "url": "https://www.nta.go.jp/law/tsutatsu/kihon/hojin/18/18_02_04.htm",
       "anchors": [],
@@ -1811,6 +1819,14 @@
       "anchors": [],
       "labels": [
         "第4款　構成会社等に係る再計算グループ国内最低課税額"
+      ]
+    },
+    {
+      "path": "18/18_04_04_2.htm",
+      "url": "https://www.nta.go.jp/law/tsutatsu/kihon/hojin/18/18_04_04_2.htm",
+      "anchors": [],
+      "labels": [
+        "第4款の2　国別特別税額控除等相当額がある場合の国別実効税率等の計算の特例"
       ]
     },
     {
@@ -2051,14 +2067,6 @@
       "anchors": [],
       "labels": [
         "第9節　国際最低課税残余額"
-      ]
-    },
-    {
-      "path": "20a/20_10.htm",
-      "url": "https://www.nta.go.jp/law/tsutatsu/kihon/hojin/20a/20_10.htm",
-      "anchors": [],
-      "labels": [
-        "第10節　国内最低課税額"
       ]
     },
     {
