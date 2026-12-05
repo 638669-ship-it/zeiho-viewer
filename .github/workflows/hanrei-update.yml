@@ -1,0 +1,50 @@
+name: 裁決・判決の一覧を更新
+
+# 国税不服審判所（公表裁決事例・要旨）と国税庁（税務訴訟資料）の目次を集めて
+# docs/data/hanrei/ を作り直す。scripts/fetch_hanrei.py を参照。
+# 毎月3日 05:30 JST（UTC 前日20:30）。手動でも回せる。
+on:
+  schedule:
+    - cron: '30 20 2 * *'
+  workflow_dispatch:
+  push:
+    branches: [hanrei-search]
+    paths: ['scripts/fetch_hanrei.py', '.github/workflows/hanrei-update.yml']
+
+concurrency:
+  group: hanrei-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 依存を入れる
+        run: pip install --quiet beautifulsoup4
+      - name: 一覧を集める
+        run: python scripts/fetch_hanrei.py 2>&1 | tee hanrei.log
+      - name: 結果をまとめに出す
+        if: always()
+        run: |
+          {
+            echo '## 裁決・判決の一覧'
+            echo '```'
+            tail -n 40 hanrei.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: 変わっていれば保存する
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add docs/data/hanrei
+          if git diff --cached --quiet; then echo '変更なし'; exit 0; fi
+          git commit -m '裁決・判決の一覧を更新（自動）'
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push

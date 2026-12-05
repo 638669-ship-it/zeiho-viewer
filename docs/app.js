@@ -219,6 +219,19 @@ function hyokaCard() {
   </div>`;
 }
 
+/* 裁決・判決の検索は別ページ（hanrei.html）。法令のカードと同じ形で入口を置く。 */
+function hanreiCard() {
+  return `<div class="lawCard" style="--c:#1F6E3A">
+    <div class="cardTop">
+      <div class="medal" style="background:#1F6E3A">裁判</div>
+      <div class="cardName">裁決・判決を探す<small>公表裁決事例・要旨／税務訴訟資料（課税・徴収）</small></div>
+    </div>
+    <div class="cardBtns" style="grid-template-columns:1fr">
+      <a class="cBtn main" href="hanrei.html" style="text-align:center;text-decoration:none;line-height:2.2">キーワードで探す</a>
+    </div>
+  </div>`;
+}
+
 function renderHome() {
   state = { law: null, art: null, view: 'home', sup: null };
   nav.style.display = 'none';
@@ -262,7 +275,7 @@ function renderHome() {
         <span class="big">税務六法</span>
         <span class="sub">国税法令集 Web</span>
       </div>
-      <div class="cardGrid">${cards}${hyokaCard()}</div>
+      <div class="cardGrid">${cards}${hyokaCard()}${hanreiCard()}</div>
       <div class="homeFoot">
         カードの「法律」「施行令」「規則」「通達」を押すと目次ツリー＋本文画面が開きます。<br>
         ヘッダーの条番号ジャンプに <b>法法22</b> ／ <b>所法56</b> ／ <b>措法66の6</b> ／ <b>所基通36-1</b> のように入力すると直行します。<br>
