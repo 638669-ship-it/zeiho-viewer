@@ -79,17 +79,29 @@ def norm(s):
 ERA = {'明治': 1867, '大正': 1911, '昭和': 1925, '平成': 1988, '令和': 2018}
 
 
+ERA1 = {'明': '明治', '大': '大正', '昭': '昭和', '平': '平成', '令': '令和'}
+
+
 def wareki_to_iso(s):
-    """「令和6年10月22日」→ 2024-10-22。読めなければ ''。"""
+    """「令和6年10月22日」「平21.11.16」→ 西暦の日付。読めなければ ''。"""
     s = norm(s)
     m = re.search(r'(明治|大正|昭和|平成|令和)\s*(元|\d+)\s*年\s*(\d+)\s*月\s*(\d+)\s*日', s)
-    if not m:
-        return ''
-    y = 1 if m.group(2) == '元' else int(m.group(2))
+    if m:
+        era, y, mo, d = m.groups()
+    else:
+        m = re.search(r'(明|大|昭|平|令)\s*(元|\d+)\.(\d+)\.(\d+)', s)
+        if not m:
+            return ''
+        era, y, mo, d = ERA1[m.group(1)], m.group(2), m.group(3), m.group(4)
+    y = 1 if y == '元' else int(y)
     try:
-        return dt.date(ERA[m.group(1)] + y, int(m.group(3)), int(m.group(4))).isoformat()
+        return dt.date(ERA[era] + y, int(mo), int(d)).isoformat()
     except ValueError:
         return ''
+
+
+# 目次ごとに見出しの書き方が少し違うものをそろえる
+ZEIHO_FIX = {'相続税関係': '相続税法関係', '徴収税法関係': '国税徴収法関係', '法人税法': '法人税法関係'}
 
 
 def text_of(el):
@@ -127,6 +139,7 @@ def collect_saiketsu():
         for el in main.find_all(['h2', 'h3', 'div']):
             if el.name == 'h2':
                 zeiho = norm(el.get_text())
+                zeiho = ZEIHO_FIX.get(zeiho, zeiho)
                 continue
             if el.name == 'h3':
                 bunrui = norm(el.get_text()).strip('（）()')

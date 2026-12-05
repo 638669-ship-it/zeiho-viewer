@@ -13,33 +13,34 @@
   /* この画面だけの見た目。色・書体は style.css の変数をそのまま使う。 */
   body{display:flex;flex-direction:column;}
   #hMain{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;}
-  .hWrap{max-width:980px;margin:0 auto;padding:22px 18px 80px;font-size:16px;color:var(--ink);}
+  .hWrap{max-width:980px;margin:0 auto;padding:22px 18px 80px;font-size:17px;color:var(--ink);}
   .hTitle{font-family:var(--mincho);font-size:24px;font-weight:600;letter-spacing:.1em;margin-bottom:6px;}
-  .hLead{font-size:14px;color:var(--usuzumi);line-height:1.8;margin-bottom:16px;}
+  .hLead{font-size:17px;color:var(--usuzumi);line-height:1.8;margin-bottom:16px;}
   .hForm{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;}
   .hRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
-  #q{flex:1;min-width:240px;font-size:18px;padding:10px 12px;border:2px solid #9AA3AD;border-radius:10px;}
+  #q{flex:1;min-width:240px;font-size:19px;padding:10px 12px;border:2px solid #9AA3AD;border-radius:10px;}
   #q:focus{outline:none;border-color:#1F4E9A;}
-  #go{font-size:17px;font-weight:700;padding:10px 20px;border:none;border-radius:10px;background:#1F4E9A;color:#fff;cursor:pointer;}
-  .hRow label{font-size:15px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+  #go{font-size:18px;font-weight:700;padding:10px 20px;border:none;border-radius:10px;background:#1F4E9A;color:#fff;cursor:pointer;}
+  .hRow label{font-size:17px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
   .hRow input[type=checkbox]{width:20px;height:20px;}
-  .hRow select{font-size:15px;padding:6px 8px;border:1.5px solid #9AA3AD;border-radius:8px;background:#fff;}
-  .hCount{margin:16px 2px 8px;font-size:15px;font-weight:700;}
+  .hRow select{font-size:17px;padding:6px 8px;border:1.5px solid #9AA3AD;border-radius:8px;background:#fff;}
+  .hCount{margin:16px 2px 8px;font-size:17px;font-weight:700;}
   .hItem{background:#fff;border:1.5px solid var(--line);border-left:6px solid var(--c,#1F4E9A);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
-  .hItem.s{--c:#1F6E3A;} .hItem.k{--c:#1F4E9A;} .hItem.c{--c:#8A4B00;}
-  .hMeta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13.5px;color:var(--usuzumi);margin-bottom:6px;align-items:center;}
-  .hBadge{font-size:12.5px;font-weight:700;color:#fff;background:var(--c);border-radius:6px;padding:2px 8px;}
+  .hItem.s{--c:#4B2A7B;} .hItem.k{--c:#1F4E9A;} .hItem.c{--c:#8A4B00;}
+  .hMeta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:17px;color:var(--usuzumi);margin-bottom:6px;align-items:center;}
+  .hBadge{font-size:17px;font-weight:700;color:#fff;background:var(--c);border-radius:6px;padding:2px 8px;}
   .hKekka{font-weight:700;color:var(--ink);}
-  .hText{font-size:16px;line-height:1.75;}
-  .hSnip{margin-top:8px;font-size:14.5px;line-height:1.75;background:var(--shade);border-radius:8px;padding:8px 10px;}
-  .hSnip b{font-size:12.5px;color:var(--usuzumi);margin-right:6px;}
+  .hText{font-size:18px;line-height:1.75;}
+  .hSnip{margin-top:8px;font-size:17px;line-height:1.75;background:var(--shade);border-radius:8px;padding:8px 10px;}
+  .hSnip b{font-size:17px;color:var(--usuzumi);margin-right:6px;}
   .hLinks{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;}
-  .hLinks a{font-size:14.5px;font-weight:700;color:#1F4E9A;border:1.5px solid #1F4E9A;border-radius:18px;padding:5px 12px;text-decoration:none;}
+  .hLinks a{font-size:17px;font-weight:700;color:#1F4E9A;border:1.5px solid #1F4E9A;border-radius:18px;padding:5px 12px;text-decoration:none;}
   mark{background:#FFDF3D;color:var(--ink);padding:0 1px;border-radius:2px;}
-  #more{display:block;margin:14px auto;font-size:16px;padding:10px 24px;border:1.5px solid #1F4E9A;background:#fff;color:#1F4E9A;border-radius:20px;cursor:pointer;}
-  .hNote{margin-top:26px;font-size:13.5px;color:var(--usuzumi);line-height:1.9;border-top:1px solid var(--line);padding-top:14px;}
+  #more{display:block;margin:14px auto;font-size:17px;padding:10px 24px;border:1.5px solid #1F4E9A;background:#fff;color:#1F4E9A;border-radius:20px;cursor:pointer;}
+  .hNote{margin-top:26px;font-size:17px;color:var(--usuzumi);line-height:1.9;border-top:1px solid var(--line);padding-top:14px;}
   .hNote a{color:#1F4E9A;}
-  .hBack{font-size:14px;font-weight:700;color:#1F4E9A;text-decoration:none;}
+  #more[hidden]{display:none;}
+  .hBack{font-size:17px;font-weight:700;color:#1F4E9A;text-decoration:none;}
 </style>
 </head>
 <body>
