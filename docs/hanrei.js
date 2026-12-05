@@ -8,6 +8,21 @@
 const $ = (s) => document.querySelector(s);
 const PAGE = 50;
 let ITEMS = [], YOSHI = null, META = null, hits = [], shown = 0, words = [];
+let ART = null;   // 条文画面から来たときの絞り込み { law:'法人税法', jo:'34', re:RegExp, label:'法人税法 第34条' }
+
+/* 条文での絞り込み。裁決の事例名・要旨に「法人税法第34条」のように法令名と条番号が
+ * 続けて書かれているものを拾う。「通則法第68条」のような略し方にも合わせる。
+ * 「同法第70条」「法第21条」のように法令名を省いた書き方は、どの法律か決められないので拾えない。 */
+const LAW_ALIAS = { '国税通則法': '(?:国税)?通則法', '国税徴収法': '(?:国税)?徴収法', '租税特別措置法': '(?:租税特別)?措置法' };
+function makeArt(law, jo) {
+  if (!law || !/^\d+(の\d+)*$/.test(jo)) return null;
+  const m = law.match(/^(.*?)(施行令|施行規則)?$/);
+  const name = (LAW_ALIAS[m[1]] || m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + (m[2] || '');
+  const [n, ...br] = jo.split('の');
+  // 「第34条」の後ろに「の2」が続くもの（別の条）は除く。法令名の直前が漢字のもの（「地方法人税法」など別の法律名の一部）も除く。「旧」は残す
+  const re = new RegExp(`(?:(?<![\\u4e00-\\u9fff])|(?<=旧))${name}第?${n}条${br.map((b) => `の${b}`).join('')}(?!の\\d)`);
+  return { law, jo, re, label: `${law} 第${n}条${br.map((b) => `の${b}`).join('')}` };
+}
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 全角・半角、カタカナの揺れを吸収して比べる
@@ -21,6 +36,7 @@ async function getJSON(p) {
 
 function hl(text) {
   let h = esc(text);
+  if (ART) h = h.replace(new RegExp(ART.re.source, 'g'), (m) => `<mark>${m}</mark>`);
   for (const w of words) {
     if (!w) continue;
     const re = new RegExp(esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
@@ -50,7 +66,8 @@ async function search() {
   const zeiho = $('#zeiho').value;
   const years = Number($('#period').value || 0);
   const since = years ? `${new Date().getFullYear() - years}-01-01` : '';
-  const useYoshi = $('#useYoshi').checked && types.has('saiketsu') && words.length;
+  if (ART) { types.delete('sosho_kazei'); types.delete('sosho_choshu'); }  // 判決の目次には条番号が無い
+  const useYoshi = (ART || ($('#useYoshi').checked && words.length)) && types.has('saiketsu');
   if (useYoshi && !YOSHI) {
     $('#count').textContent = '要旨の本文を読み込んでいます…';
     try { YOSHI = await getJSON('data/hanrei/yoshi.json'); } catch (e) { YOSHI = {}; }
@@ -59,10 +76,17 @@ async function search() {
     if (!types.has(x.type)) return false;
     if (zeiho && x.zeiho !== zeiho) return false;
     if (since && (!x.date || x.date < since)) return false;
+    x._inYoshi = false; x._artSnip = '';
+    if (ART) {
+      const yt = (YOSHI && YOSHI[x.id]) || '';
+      const mt = ART.re.exec(x.title), my = mt ? null : ART.re.exec(yt);
+      if (!mt && !my) return false;
+      if (my) { const s0 = Math.max(0, my.index - 60), e0 = Math.min(yt.length, my.index + my[0].length + 90);
+        x._artSnip = (s0 > 0 ? '…' : '') + yt.slice(s0, e0) + (e0 < yt.length ? '…' : ''); }
+    }
     if (!words.length) return true;
     const h = hay(x);
     const y = useYoshi && x.type === 'saiketsu' ? nz(YOSHI[x.id] || '') : '';
-    x._inYoshi = false;
     for (const w of words) {
       if (h.includes(w)) continue;
       if (y && y.includes(w)) { x._inYoshi = true; continue; }
@@ -73,20 +97,25 @@ async function search() {
   shown = 0;
   $('#list').innerHTML = '';
   const n = hits.length;
-  $('#count').textContent = words.length || zeiho || since
+  $('#artBar').hidden = !ART;
+  if (ART) $('#artLabel').textContent = ART.label;
+  $('#count').textContent = ART
+    ? `${ART.label} が書かれた裁決：${n.toLocaleString()} 件（新しい順）`
+    : words.length || zeiho || since
     ? `${n.toLocaleString()} 件見つかりました（新しい順）`
     : `全 ${n.toLocaleString()} 件（新しい順）。キーワードを入れて絞り込んでください。`;
   more();
   const u = new URLSearchParams();
   if ($('#q').value.trim()) u.set('q', $('#q').value.trim());
   if (zeiho) u.set('z', zeiho);
+  if (ART) { u.set('law', ART.law); u.set('jo', ART.jo); }
   history.replaceState(null, '', u.toString() ? `?${u}` : location.pathname);
 }
 
 function card(x) {
   if (x.type === 'saiketsu') {
     const y = x._inYoshi && YOSHI && YOSHI[x.id];
-    const sn = y ? words.map((w) => snippet(y, w)).find(Boolean) : '';
+    const sn = (y ? words.map((w) => snippet(y, w)).find(Boolean) : '') || x._artSnip || '';
     return `<div class="hItem s">
       <div class="hMeta"><span class="hBadge">裁決</span><span>${esc(x.date_s)}</span>
         <span>${esc(x.zeiho)}${x.bunrui ? '／' + esc(x.bunrui) : ''}</span>
@@ -141,6 +170,8 @@ function more() {
   const p = new URLSearchParams(location.search);
   if (p.get('q')) $('#q').value = p.get('q');
   if (p.get('z')) $('#zeiho').value = p.get('z');
+  ART = makeArt(p.get('law') || '', (p.get('jo') || '').normalize('NFKC'));
+  $('#artClear').onclick = () => { ART = null; search(); };
   $('#go').onclick = search;
   $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) search(); });
   ['#tS', '#tK', '#tC', '#zeiho', '#period', '#useYoshi'].forEach((s) => $(s).addEventListener('change', search));

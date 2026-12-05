@@ -265,6 +265,7 @@ a.refChip:hover{background:var(--shade);}
 .refChip.tsu.off{opacity:.5;border-style:dashed;}
 .refChip.law{border-color:var(--c);color:var(--c);background:color-mix(in srgb, var(--c) 7%, #fff);}
 .refChip.now{border-color:var(--c);color:var(--c);}
+.refChip.hanrei{border-color:#4B2A7B;color:#4B2A7B;background:#EFE9F8;font-weight:600;}
 
 /* ── 通達（法令ではない）
  * 指示書 4-4：法令と混同しない見た目にする。カード・タブの配色は法令の

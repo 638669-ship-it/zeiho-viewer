@@ -40,6 +40,10 @@
   .hNote{margin-top:26px;font-size:17px;color:var(--usuzumi);line-height:1.9;border-top:1px solid var(--line);padding-top:14px;}
   .hNote a{color:#1F4E9A;}
   #more[hidden]{display:none;}
+  .hArt{margin-top:14px;background:#EFE9F8;border:1.5px solid #4B2A7B;border-radius:10px;padding:10px 14px;font-size:17px;}
+  .hArt[hidden]{display:none;}
+  .hArt button{margin-left:10px;font-size:17px;padding:4px 12px;border:1.5px solid #4B2A7B;background:#fff;color:#4B2A7B;border-radius:16px;cursor:pointer;}
+  .hArtNote{margin-top:6px;font-size:17px;line-height:1.7;}
   .hBack{font-size:17px;font-weight:700;color:#1F4E9A;text-decoration:none;}
 </style>
 </head>
@@ -78,6 +82,11 @@
       </div>
     </div>
 
+    <div class="hArt" id="artBar" hidden>
+      <span>条文で絞り込み中：<b id="artLabel"></b></span>
+      <button id="artClear">絞り込みを外す</button>
+      <div class="hArtNote">事例名・要旨に、法令名と条番号が続けて書かれている裁決を出しています。「同法第○条」のように法令名を省いた書き方のものや、判決（税務訴訟資料）は出ません。</div>
+    </div>
     <div class="hCount" id="count"></div>
     <div id="list"></div>
     <button id="more" hidden>さらに表示</button>

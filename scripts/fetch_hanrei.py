@@ -183,9 +183,16 @@ def collect_saiketsu():
 # ───────────────────────── 2. 公表裁決事例要旨の本文
 
 def collect_yoshi():
-    """要旨ページを税法ごとにたどり、{要旨ページURL#アンカー: 本文} を返す。"""
+    """要旨ページを税法ごとにたどり、{裁決事例（全文）のURL: 要旨本文} を返す。
+
+    結び付けは、要旨の各記事に付いている「裁決事例集 No.○ - ○頁」のリンク先
+    （＝裁決事例の全文ページ）で行う。目次側の「#y02」のようなページ内の位置の印は、
+    同じページに事例が足されるとずれるため使わない（2026-12-06 の検証で、位置の印で
+    結び付けると別の事例の要旨が付くものがあると分かった）。
+    """
     seen, queue, texts = set(), [KFS_MP], {}
     base = 'https://www.kfs.go.jp/service/MP/'
+    n_art = n_nolink = 0
     while queue:
         url = queue.pop(0)
         if url in seen:
@@ -201,19 +208,32 @@ def collect_yoshi():
             u = urldefrag(urljoin(url, a['href']))[0]
             if u.startswith(base) and u.endswith('.html') and u not in seen:
                 queue.append(u)
-        for h2 in main.find_all('h2', id=True):
-            art = h2.find_next_sibling('div', class_='article')
-            if not art:
-                continue
-            ps = art.find_all('p')
+        for art in main.find_all('div', class_='article'):
             point = art.find('p', class_='article_point')
             date_p = art.find('p', class_='article_date')
+            jp = ''
+            if point:
+                for a in point.find_all('a', href=True):
+                    u = urldefrag(urljoin(url, a['href']))[0]
+                    if '/service/JP/' in u:
+                        jp = u
+                        break
+            ps = art.find_all('p')
             body = ' '.join(text_of(p) for p in ps if p is not point and p is not date_p)
-            if body:
-                texts[f'{url}#{h2["id"]}'] = {'h': norm(h2.get_text()), 't': body}
+            if not body:
+                continue
+            n_art += 1
+            if not jp:
+                n_nolink += 1  # 平成3年以前など、全文が公表されていない要旨
+                continue
+            if jp in texts and body not in texts[jp]:
+                texts[jp] += ' ／ ' + body   # 1つの裁決に論点が複数あるとき
+            else:
+                texts.setdefault(jp, body)
         if len(seen) % 50 == 0:
-            print(f'  要旨：{len(seen)} ページ・{len(texts)} 件')
-    print(f'公表裁決事例要旨：{len(seen)} ページ・{len(texts)} 件')
+            print(f'  要旨：{len(seen)} ページ・{n_art} 件')
+    print(f'公表裁決事例要旨：{len(seen)} ページ・要旨 {n_art} 件'
+          f'（全文ページへのリンクあり {n_art - n_nolink} 件・なし {n_nolink} 件）・裁決 {len(texts)} 件分')
     return texts
 
 
@@ -284,6 +304,13 @@ def main():
     if not saiketsu or not sosho:
         raise SystemExit('件数が0件のため書き出しを止めました（相手のページの作りが変わった可能性）')
 
+    seen_u, uniq = set(), []
+    for x in saiketsu:
+        if x['url'] and x['url'] in seen_u:
+            continue
+        seen_u.add(x['url'])
+        uniq.append(x)
+    saiketsu = uniq
     items = saiketsu + sosho
     items.sort(key=lambda x: x.get('date') or '', reverse=True)
     for i, x in enumerate(items):
@@ -297,11 +324,16 @@ def main():
     yoshi_n = 0
     if not args.no_yoshi:
         texts = collect_yoshi()
-        # 裁決一覧の「要旨」リンクと結び付ける（id → 本文）
+        # 裁決一覧と結び付ける（id → 本文）。鍵は裁決事例（全文）のURL。
         by_url = {}
         for x in saiketsu:
-            if x['yoshi_url'] in texts:
-                by_url[str(x['id'])] = texts[x['yoshi_url']]['t']
+            u = urldefrag(x['url'])[0]
+            if u in texts:
+                by_url[str(x['id'])] = texts[u]
+        miss = [x for x in saiketsu if str(x['id']) not in by_url]
+        print(f'要旨と結び付いた裁決 {len(by_url)} 件／結び付かなかった裁決 {len(miss)} 件')
+        for x in miss[:15]:
+            print('   なし：', x['no'], x['url'], x['yoshi_url'])
         yoshi_n = len(by_url)
         dump('yoshi.json', by_url)
     jst = dt.timezone(dt.timedelta(hours=9))

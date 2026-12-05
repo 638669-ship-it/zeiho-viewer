@@ -552,6 +552,11 @@ async function refBarHtml(key, a) {
     if (linkable.length && !chips.some((c) => c.includes('refChip tsu'))) {
       chips.push(`<span class="refChip tsu off">通達に該当項目なし</span>`);
     }
+    // この条が書かれた裁決を探す（hanrei.html）。国税不服審判所の裁決は国税だけなので地方税法には出さない。
+    const jo = /^a\d+(_\d+)*$/.test(a.id) ? a.id.slice(1).replace(/_/g, 'の') : '';
+    if (jo && lawOf(key).group !== 'chihou') {
+      chips.push(`<a class="refChip hanrei" href="hanrei.html?law=${encodeURIComponent(lawOf(key).name)}&jo=${encodeURIComponent(jo)}">この条の裁決を探す →</a>`);
+    }
   }
   return chips.join('');
 }
