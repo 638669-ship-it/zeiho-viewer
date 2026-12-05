@@ -264,14 +264,25 @@ def collect_sosho(index_url, kind):
             continue
         s = BeautifulSoup(html, 'html.parser')
         n0 = len(out)
-        for tr in s.find_all('tr'):
-            tds = tr.find_all('td')
-            if len(tds) < 5:
+        # 行の区切り（<tr>）が抜けている年がある（令和5年分の最後の行）。
+        # そのため <tr> ではなく「判決PDFへのリンクを持つセル」を行の始まりとして数える。
+        seen = set()
+        for td0 in s.find_all('td'):
+            a = td0.find('a', href=re.compile(r'\.pdf$', re.I))
+            if not a or td0.find('td'):
                 continue
-            a = tds[0].find('a', href=True)
-            if not a:
+            row = [td0]
+            for sib in td0.find_next_siblings('td'):
+                if sib.find('a', href=re.compile(r'\.pdf$', re.I)):
+                    break
+                row.append(sib)
+            if len(row) < 5:
+                print(f'  列が足りない行：{norm(td0.get_text())}（{url}）', file=sys.stderr)
                 continue
-            cells = [norm(td.get_text(' ')) for td in tds]
+            cells = [norm(td.get_text(' ')) for td in row]
+            if cells[0] in seen:
+                continue
+            seen.add(cells[0])
             jiken = cells[2]
             out.append({
                 'type': 'sosho_' + kind,
@@ -286,6 +297,12 @@ def collect_sosho(index_url, kind):
                 'url': urljoin(url, a['href']),
                 'shu': label,
             })
+        # 表題の順号の範囲と件数が合うかを確かめる
+        m = re.search(r'順号\s*(\d+)\s*[~〜～-]\s*(\d+)', label)
+        if m:
+            want = int(m.group(2)) - int(m.group(1)) + 1
+            if want != len(out) - n0:
+                print(f'  ※件数が表題と合いません：{label} 表題 {want} 件／取得 {len(out) - n0} 件', file=sys.stderr)
         print(f'  {label}：{len(out) - n0} 件')
     return out
 
