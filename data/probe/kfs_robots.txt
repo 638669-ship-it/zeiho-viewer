@@ -1,0 +1,12 @@
+User-agent: googlebot
+Disallow: *.csi
+
+User-agent: *
+Disallow: /other/delivery.html
+Disallow: /other/delivery/information/honbu_nashi.html
+Disallow: /other/delivery/information/honbu.html
+Disallow: /other/delivery/information/*.pdf
+
+
+User-agent: ndl-japan
+Disallow:
