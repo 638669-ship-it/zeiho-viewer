@@ -7,9 +7,6 @@ on:
   schedule:
     - cron: '30 20 2 * *'
   workflow_dispatch:
-  push:
-    branches: [hanrei-search]
-    paths: ['scripts/fetch_hanrei.py', '.github/workflows/hanrei-update.yml']
 
 concurrency:
   group: hanrei-update
