@@ -298,9 +298,10 @@ def collect_sosho(index_url, kind):
                 'shu': label,
             })
         # 表題の順号の範囲と件数が合うかを確かめる
-        m = re.search(r'順号\s*(\d+)\s*[~〜～-]\s*(\d+)', label)
-        if m:
-            want = int(m.group(2)) - int(m.group(1)) + 1
+        # （範囲が2つある年、「2024-1~2024-27」の形の年がある）
+        rs = re.findall(r'(?:\d{4}-)?(\d+)\s*[~〜～]\s*(?:\d{4}-)?(\d+)', label)
+        if rs:
+            want = sum(int(b) - int(a) + 1 for a, b in rs)
             if want != len(out) - n0:
                 print(f'  ※件数が表題と合いません：{label} 表題 {want} 件／取得 {len(out) - n0} 件', file=sys.stderr)
         print(f'  {label}：{len(out) - n0} 件')
