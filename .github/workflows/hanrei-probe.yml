@@ -1,0 +1,39 @@
+name: 裁決・判決ページの下見（試作用）
+
+# 試作用の枝（hanrei-search）だけで動く。本番の枝（main）では動かない。
+on:
+  push:
+    branches: [hanrei-search]
+    paths: ['.github/workflows/hanrei-probe.yml']
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: 見本のページを取る
+        run: |
+          mkdir -p data/probe
+          get() { curl -sSL --max-time 30 -A 'zeiho-viewer (+https://638669-ship-it.github.io/zeiho-viewer/)' -o "data/probe/$1" "$2" || echo "失敗 $2"; sleep 2; }
+          get kfs_robots.txt        https://www.kfs.go.jp/robots.txt
+          get nta_robots.txt        https://www.nta.go.jp/robots.txt
+          get kfs_JP_index.html     https://www.kfs.go.jp/service/JP/index.html
+          get kfs_JP_idx137.html    https://www.kfs.go.jp/service/JP/idx/137.html
+          get kfs_JP_idx43.html     https://www.kfs.go.jp/service/JP/idx/43.html
+          get kfs_MP_index.html     https://www.kfs.go.jp/service/MP/index.html
+          get kfs_MP_1206.html      https://www.kfs.go.jp/service/MP/02/1206000000.html
+          get nta_sosho_index.htm   https://www.nta.go.jp/about/organization/ntc/soshoshiryo/index.htm
+          get nta_kazei_index.htm   https://www.nta.go.jp/about/organization/ntc/soshoshiryo/kazei/index.htm
+          get nta_kazei_2024.htm    https://www.nta.go.jp/about/organization/ntc/soshoshiryo/kazei/2024/index.htm
+          get nta_choshu_index.htm  https://www.nta.go.jp/about/organization/ntc/soshoshiryo/choshu/index.htm
+          get nta_choshu_2021.htm   https://www.nta.go.jp/about/organization/ntc/soshoshiryo/choshu/2021/index.htm
+          ls -la data/probe
+      - name: 枝に保存する
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/probe
+          git commit -m '裁決・判決ページの下見（自動）' || echo '変更なし'
+          git push
