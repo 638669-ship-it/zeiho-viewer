@@ -1,13 +1,13 @@
-"""国税庁の「質疑応答事例」と「文書回答事例」を集める。
+"""国税庁の「質疑応答事例」「文書回答事例」「個別通達（法令解釈通達のうち基本通達以外）」を集める。
 
 出力（docs/data/hanrei/）：
-  qa_items.json … 一覧 [{id, type('qa_shitsugi'|'qa_bunsho'), zei(税目), sec(分類), title, date, date_s,
+  qa_items.json … 一覧 [{id, type('qa_shitsugi'|'qa_bunsho'|'qa_kobetsu'), zei(税目), sec(分類), title, date, date_s,
                         dept(回答部署), refs(関係法令通達), url}]
   qa_text.json  … {id: 本文}（照会要旨・回答要旨など。画面は必要なときだけ読む）
   qa_art.json   … 条文→事例の索引 {"法人税法": {"34": [id…]}}
 
 条文との結び付けは、質疑応答事例は「【関係法令通達】」欄、文書回答事例は「関係する法令条項等」欄
-（無ければ題名と本文）から拾う。拾い方は build_hanrei_artidx.scan と同じ。
+（無ければ題名と本文）、個別通達は題名と本文から拾う。拾い方は build_hanrei_artidx.scan と同じ。
 
 相手サイトへの配慮として1ページごとに WAIT 秒待つ。文書回答事例は一度取ったものは取り直さない
 （--refetch で取り直す）。質疑応答事例は毎年改訂されるので毎回取り直す。
@@ -41,6 +41,12 @@ SHITSUGI = [('shotoku', '所得税'), ('gensen', '源泉所得税'), ('joto', '�
 BUNSHO = [('shotoku/02', '所得税'), ('gensen/03', '源泉所得税'), ('joto-sanrin/04', '譲渡・山林所得'),
           ('sozoku/05', '相続税'), ('zoyo/06', '贈与税'), ('hyoka/07', '財産評価'), ('hojin/08', '法人税'),
           ('shohi/09', '消費税'), ('shozei/10', '間接諸税'), ('sonota/01', 'その他の国税')]
+
+
+KOBETSU = [('shotoku/shinkoku/sinkoku', '申告所得税'), ('shotoku/gensen/gensen', '源泉所得税'), ('shotoku/joto-sanrin/sanrin', '譲渡・山林所得'),
+           ('sozoku/souzoku', '相続税'), ('hyoka/zaisan', '財産評価'), ('hojin/houzin', '法人税'), ('kansetsu/syouhi', '間接税'),
+           ('chosyu/chosyu', '徴収'), ('zeimuchosa/zeimuchosa', '税務調査手続'), ('hotei/shiryo', '法定資料'),
+           ('denshichoubo/index', '電子帳簿保存法'), ('sonota/sonota', 'その他')]
 
 
 def fetch(url):
@@ -87,7 +93,7 @@ def body_of(soup):
     return m
 
 
-def collect_shitsugi(limit=0):
+def collect_shitsugi(have, limit=0, refetch=True):
     items, texts = [], {}
     for key, zei in SHITSUGI:
         top = f'{B}/law/shitsugi/{key}/01.htm'
@@ -112,6 +118,10 @@ def collect_shitsugi(limit=0):
         items = items[:limit]
     out = []
     for x in items:
+        old = have.get(x['url'])
+        if old and not refetch:
+            out.append({**x, **old['meta'], '_text': old['text']})
+            continue
         s = fetch(x['url'])
         if not s:
             if CACHE is None:
@@ -171,7 +181,7 @@ def collect_bunsho(have_text, limit=0, refetch=False):
     for x in items:
         old = have_text.get(x['url'])
         if old and not refetch:
-            x['refs'], x['_text'] = old['refs'], old['text']
+            x['refs'], x['_text'] = old['meta']['refs'], old['text']
             out.append(x)
             continue
         s = fetch(x['url'])
@@ -203,12 +213,60 @@ def collect_bunsho(have_text, limit=0, refetch=False):
     return out
 
 
+def collect_kobetsu(have, limit=0, refetch=False):
+    items, seen = [], set()
+    for path, zei in KOBETSU:
+        top = f'{B}/law/tsutatsu/kobetsu/{path}.htm'
+        s = fetch(top)
+        if not s:
+            print(f'  目次が読めません：{top}', file=sys.stderr)
+            continue
+        n0 = len(items)
+        for a in body_of(s).find_all('a', href=re.compile(r'\.htm')):
+            url = urldefrag(urljoin(top, a['href']))[0]
+            title = norm(a.get_text())
+            if '/law/tsutatsu/kobetsu/' not in url or '/kaisei' in url or url == top or url in seen:
+                continue
+            if not title or '一部改正通達' in title or title.endswith('目次'):
+                continue
+            seen.add(url)
+            items.append({'type': 'qa_kobetsu', 'zei': zei, 'sec': '', 'title': title, 'url': url,
+                          'date': '', 'date_s': '', 'dept': '', 'refs': ''})
+        print(f'  個別通達 {zei}：{len(items) - n0} 件')
+    if limit:
+        items = items[:limit]
+    out = []
+    for x in items:
+        old = have.get(x['url'])
+        if old and not refetch:
+            out.append({**x, **old['meta'], '_text': old['text']})
+            continue
+        s = fetch(x['url'])
+        if not s:
+            if CACHE is None:
+                print(f'  読めませんでした：{x["url"]}', file=sys.stderr)
+                out.append(x)
+            continue
+        m = body_of(s)
+        h1 = m.find('h1')
+        if h1 and len(norm(h1.get_text())) > 4:
+            x['title'] = norm(h1.get_text())
+        text = norm(m.get_text(' '))
+        d = re.search(r'(昭和|平成|令和)\s*(元|\d+)\s*年\s*\d+\s*月\s*\d+\s*日', text)
+        if d:
+            x['date_s'], x['date'] = d.group(0).replace(' ', ''), wareki_to_iso(d.group(0))
+        x['_text'] = text[:60000]
+        out.append(x)
+    return out
+
+
 def main():
     global CACHE
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache', help='試験用：このフォルダにあるページだけで作る')
     ap.add_argument('--limit', type=int, default=0)
-    ap.add_argument('--refetch', action='store_true', help='文書回答事例も取り直す')
+    ap.add_argument('--refetch', default='qa_shitsugi',
+                    help='取り直す種類（カンマ区切り。既定は質疑応答事例だけ。all で全部、none で新しいものだけ）')
     args = ap.parse_args()
     CACHE = args.cache
     t0 = time.time()
@@ -219,13 +277,16 @@ def main():
         old_items = json.load(open(os.path.join(ROOT, 'qa_items.json'), encoding='utf-8'))
         old_text = json.load(open(os.path.join(ROOT, 'qa_text.json'), encoding='utf-8'))
         for o in old_items:
-            if o['type'] == 'qa_bunsho' and old_text.get(o['id']):
-                have[o['url']] = {'refs': o.get('refs', ''), 'text': old_text[o['id']]}
+            if old_text.get(o['id']):
+                have[o['url']] = {'text': old_text[o['id']],
+                                  'meta': {k: o.get(k, '') for k in ('title', 'refs', 'date', 'date_s', 'dept')}}
     except (OSError, ValueError):
         pass
 
-    items = collect_shitsugi(args.limit) + collect_bunsho(have, args.limit, args.refetch)
-    if CACHE is None and len(items) < 1500:
+    rf = {'all': {'qa_shitsugi', 'qa_bunsho', 'qa_kobetsu'}, 'none': set()}.get(args.refetch, set(args.refetch.split(',')))
+    items = (collect_shitsugi(have, args.limit, 'qa_shitsugi' in rf) + collect_bunsho(have, args.limit, 'qa_bunsho' in rf)
+             + collect_kobetsu(have, args.limit, 'qa_kobetsu' in rf))
+    if CACHE is None and len(items) < 2000:
         print(f'件数が少なすぎます（{len(items)} 件）。保存しません。', file=sys.stderr)
         sys.exit(1)
 
@@ -236,7 +297,7 @@ def main():
         t = x.pop('_text', '')
         if t:
             texts[x['id']] = t
-        src = x['refs'] if x['refs'] else (x['title'] + ' ' + t if x['type'] == 'qa_bunsho' else '')
+        src = x['refs'] if x['refs'] else (x['title'] + ' ' + t if x['type'] != 'qa_shitsugi' else '')
         for law, jo in scan(flat(src)):
             art.setdefault(law, {}).setdefault(jo, []).append(x['id'])
     items.sort(key=lambda x: (x['type'], x['date'] or ''), reverse=True)
@@ -248,17 +309,18 @@ def main():
 
     b1, b2, b3 = dump('qa_items.json', items), dump('qa_text.json', texts), dump('qa_art.json', art)
     ns = sum(1 for x in items if x['type'] == 'qa_shitsugi')
-    nb = len(items) - ns
+    nb = sum(1 for x in items if x['type'] == 'qa_bunsho')
+    nk = len(items) - ns - nb
     norefs = sum(1 for x in items if x['type'] == 'qa_shitsugi' and not x['refs'])
     notext = sum(1 for x in items if x['id'] not in texts)
-    print(f'質疑応答事例 {ns} 件／文書回答事例 {nb} 件／本文なし {notext} 件／質疑応答で関係法令通達の欄なし {norefs} 件／'
+    print(f'質疑応答事例 {ns} 件／文書回答事例 {nb} 件／個別通達 {nk} 件／本文なし {notext} 件／質疑応答で関係法令通達の欄なし {norefs} 件／'
           f'条文と事例の組 {sum(len(v) for d in art.values() for v in d.values())}／'
           f'一覧 {b1 / 1e6:.2f}MB・本文 {b2 / 1e6:.2f}MB・索引 {b3 / 1e6:.2f}MB（{(time.time() - t0) / 60:.0f}分）')
 
     if CACHE is None:
         mp = os.path.join(ROOT, 'meta.json')
         meta = json.load(open(mp, encoding='utf-8'))
-        meta.setdefault('counts', {}).update({'qa_shitsugi': ns, 'qa_bunsho': nb})
+        meta.setdefault('counts', {}).update({'qa_shitsugi': ns, 'qa_bunsho': nb, 'qa_kobetsu': nk})
         json.dump(meta, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 

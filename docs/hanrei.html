@@ -26,7 +26,7 @@
   .hRow select{font-size:17px;padding:6px 8px;border:1.5px solid #9AA3AD;border-radius:8px;background:#fff;}
   .hCount{margin:16px 2px 8px;font-size:17px;font-weight:700;}
   .hItem{background:#fff;border:1.5px solid var(--line);border-left:6px solid var(--c,#1F4E9A);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
-  .hItem.s{--c:#4B2A7B;} .hItem.k{--c:#1F4E9A;} .hItem.c{--c:#8A4B00;} .hItem.q{--c:#8B1A1A;} .hItem.b{--c:#37474F;}
+  .hItem.s{--c:#4B2A7B;} .hItem.k{--c:#1F4E9A;} .hItem.c{--c:#8A4B00;} .hItem.q{--c:#8B1A1A;} .hItem.b{--c:#37474F;} .hItem.t{--c:#5D4037;}
   .hRefs{margin-top:6px;font-size:17px;line-height:1.7;} .hRefs b{margin-right:8px;}
   .hMeta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:17px;color:var(--usuzumi);margin-bottom:6px;align-items:center;}
   .hBadge{font-size:17px;font-weight:700;color:#fff;background:var(--c);border-radius:6px;padding:2px 8px;}
@@ -72,6 +72,7 @@
       <div class="hRow">
         <label><input type="checkbox" id="tQ" checked>質疑応答事例</label>
         <label><input type="checkbox" id="tB" checked>文書回答事例</label>
+        <label><input type="checkbox" id="tT" checked>個別通達</label>
         <label><input type="checkbox" id="tS" checked>裁決（国税不服審判所）</label>
         <label><input type="checkbox" id="tK" checked>判決・課税関係</label>
         <label><input type="checkbox" id="tC" checked>判決・徴収関係</label>
@@ -81,7 +82,7 @@
         <label>期間 <select id="period">
           <option value="">すべて</option><option value="5">直近5年</option>
           <option value="10">直近10年</option><option value="20">直近20年</option></select></label>
-        <label><input type="checkbox" id="useYoshi" checked>裁決の要旨・質疑応答・文書回答は本文まで探す</label>
+        <label><input type="checkbox" id="useYoshi" checked>裁決の要旨・質疑応答・文書回答・個別通達は本文まで探す</label>
       </div>
       <div class="hRow">
         <label><input type="checkbox" id="useFull">判決は判決文まで探す<span id="fullSize"></span></label>
@@ -91,7 +92,7 @@
     <div class="hArt" id="artBar" hidden>
       <span>条文で絞り込み中：<b id="artLabel"></b></span>
       <button id="artClear">絞り込みを外す</button>
-      <div class="hArtNote">質疑応答事例・文書回答事例は「関係法令通達」の欄にその条が書かれているもの、裁決は事例名・要旨に法令名と条番号が続けて書かれているもの、判決は判決文の中にその条が書かれているものを出しています（機械で拾っているため、漏れることがあります）。キーワードを足すと、さらに絞り込めます。</div>
+      <div class="hArtNote">質疑応答事例・文書回答事例は「関係法令通達」の欄にその条が書かれているもの、個別通達は本文にその条が書かれているもの、裁決は事例名・要旨に法令名と条番号が続けて書かれているもの、判決は判決文の中にその条が書かれているものを出しています（機械で拾っているため、漏れることがあります）。キーワードを足すと、さらに絞り込めます。</div>
     </div>
     <div class="hCount" id="count"></div>
     <div id="list"></div>

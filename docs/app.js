@@ -224,7 +224,7 @@ function hanreiCard() {
   return `<div class="lawCard" style="--c:#4B2A7B">
     <div class="cardTop">
       <div class="medal" style="background:#4B2A7B">裁判</div>
-      <div class="cardName">裁決・判決・質疑応答を探す<small style="font-size:12px">質疑応答事例・文書回答事例／公表裁決事例・要旨／税務訴訟資料（課税・徴収）</small></div>
+      <div class="cardName">裁決・判決・質疑応答を探す<small style="font-size:12px">質疑応答事例・文書回答事例・個別通達／公表裁決事例・要旨／税務訴訟資料（課税・徴収）</small></div>
     </div>
     <div class="cardBtns" style="grid-template-columns:1fr">
       <a class="cBtn main" href="hanrei.html" style="text-align:center;text-decoration:none;line-height:2.2">キーワードで探す</a>
@@ -555,7 +555,7 @@ async function refBarHtml(key, a) {
     // この条が書かれた裁決・判決を探す（hanrei.html）。国税不服審判所の裁決は国税だけなので、地方税法は判決だけ。
     const jo = /^a\d+(_\d+)*$/.test(a.id) ? a.id.slice(1).replace(/_/g, 'の') : '';
     if (jo) {
-      chips.push(`<a class="refChip hanrei" href="hanrei.html?law=${encodeURIComponent(lawOf(key).name)}&jo=${encodeURIComponent(jo)}">${lawOf(key).group === 'chihou' ? 'この条の判決を探す' : 'この条の質疑応答・裁決・判決を探す'} →</a>`);
+      chips.push(`<a class="refChip hanrei" href="hanrei.html?law=${encodeURIComponent(lawOf(key).name)}&jo=${encodeURIComponent(jo)}">${lawOf(key).group === 'chihou' ? 'この条の判決を探す' : 'この条の質疑応答・通達・裁決・判決を探す'} →</a>`);
     }
   }
   return chips.join('');
