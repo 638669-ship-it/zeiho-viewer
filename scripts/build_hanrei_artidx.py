@@ -64,44 +64,59 @@ def jo_of(n, br):
 
 DEF_RE = re.compile(r'(' + '|'.join(sorted(map(re.escape, CANON), key=len, reverse=True)) + r')\((?:[^()「」]{0,80})以下[^「」()]{0,12}「([^」]{1,12})」とい')
 BR = r'((?:の' + NUM + r')*)'
+TOK = re.compile(
+    r'同(?P<same>法|令|規則)第?(?P<n2>' + NUM + r')条(?P<b2>(?:の' + NUM + r')*)'
+    r'|(?P<run>[\u4e00-\u9fff]{1,24}?)(?:\([^()]{0,120}\))?第?(?P<n>' + NUM + r')条(?P<b>(?:の' + NUM + r')*)'
+    r'|(?:、|,|及び|又は|並びに|ないし|から)第?(?P<n3>\d+)条(?P<b3>(?:の' + NUM + r')*)')
 
 
 def scan(text):
-    """1件の判決文から {(法令名, 条)} を返す。"""
+    """1件の文章から {(法令名, 条)} を返す。"""
     alias = dict(CANON)
     for m in DEF_RE.finditer(text):
         a = m.group(2)
         if a not in CANON and not a.endswith(('条', '項', '号')):
             alias[a] = CANON[m.group(1)]
-    names = sorted(set(alias) | set(ABSORB), key=len, reverse=True)
-    alt = []
-    for n in names:
-        e = re.escape(n)
-        if len(n) <= 2:          # 「法」「令」など短い略称は、前が漢字のときは別の語の一部とみなす
-            e = r'(?<![一-鿿])' + e
-        alt.append(e)
-    tok = re.compile(
-        r'(?P<law>' + '|'.join(alt) + r')(?:\([^()]{0,120}\))?第?(?P<n>' + NUM + r')条' + BR.replace('(', '(?P<b>', 1)
-        + r'|同(?P<same>法|令|規則)第?(?P<n2>' + NUM + r')条' + BR.replace('(', '(?P<b2>', 1)
-        + r'|(?:、|,|及び|又は|並びに|ないし|から)第?(?P<n3>\d+)条' + BR.replace('(', '(?P<b3>', 1))
+    names = sorted(alias, key=len, reverse=True)
+
+    def law_of(run):
+        """条番号の直前にある漢字の並びから法令を決める。
+        戻り値：法令名／''（載せていない別の法令）／None（法令名ではない）"""
+        for ab in ABSORB:
+            if run.endswith(ab):
+                return ''
+        for n in names:
+            if len(n) <= 2:
+                if run == n:
+                    return alias[n]
+            elif run.endswith(n):
+                return alias[n]
+        if re.search(r'(法|令|規則|条例|規程|通達)$', run):
+            return ''        # 民法・会社法・○○基本通達など
+        return None
+
     out = set()
     cur, end = None, -10 ** 9
-    for m in tok.finditer(text):
-        if m.group('law'):
-            law = alias.get(m.group('law'))
-            cur, end = law, m.end()
-            if law:
-                out.add((law, jo_of(m.group('n'), m.group('b'))))
-        elif m.group('same'):
+    for m in TOK.finditer(text):
+        if m.group('same'):
             if cur and m.start() - end < 400:
                 base = re.sub(r'(施行令|施行規則)$', '', cur)
                 law = base + {'法': '', '令': '施行令', '規則': '施行規則'}[m.group('same')]
                 out.add((law, jo_of(m.group('n2'), m.group('b2'))))
                 end = m.end()
+        elif m.group('run'):
+            law = law_of(m.group('run'))
+            if law is None:
+                continue
+            cur, end = (law or None), m.end()
+            if law:
+                out.add((law, jo_of(m.group('n'), m.group('b'))))
         else:
             if cur and m.start() - end < 30:
                 out.add((cur, jo_of(m.group('n3'), m.group('b3'))))
                 end = m.end()
+            elif not cur and m.start() - end < 30:
+                end = m.end()   # 別の法令の条が続いている間は、つなげて読み飛ばす
     return out
 
 

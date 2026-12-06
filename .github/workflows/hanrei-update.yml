@@ -3,6 +3,7 @@ name: 裁決・判決の一覧を更新
 # 国税不服審判所（公表裁決事例・要旨）と国税庁（税務訴訟資料）の目次を集めて
 # docs/data/hanrei/ を作り直す。scripts/fetch_hanrei.py を参照。
 # 続けて、判決PDFから判決文を抜き出す（scripts/fetch_hanrei_text.py。2回目以降は新しい判決だけ）。
+# さらに、国税庁の質疑応答事例・文書回答事例を集める（scripts/fetch_nta_qa.py）。
 # 条文の月次更新（update.yml「月次更新チェック」、毎月2日 05:00 JST）が終わったら、続けて動く
 # （2026-12-06 所長指示「月1の条文バージョンアップのときに一緒に」）。手動でも回せる。
 # 定期実行ではないため、60日間動きがないと止められる仕組みの対象にもならない。
@@ -45,6 +46,11 @@ jobs:
         run: |
           set -o pipefail
           python scripts/build_hanrei_artidx.py 2>&1 | tee -a hanrei.log
+      - name: 質疑応答事例・文書回答事例を集める
+        # 質疑応答事例は毎回取り直す（約50分）。文書回答事例は新しいものだけ
+        run: |
+          set -o pipefail
+          python scripts/fetch_nta_qa.py 2>&1 | tee -a hanrei.log
       - name: 結果をまとめに出す
         if: always()
         run: |

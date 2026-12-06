@@ -11,6 +11,12 @@ const $ = (s) => document.querySelector(s);
 const PAGE = 50;
 let ITEMS = [], YOSHI = null, META = null, hits = [], shown = 0, words = [];
 let FIDX = null, FULL = {}, FLOADED = new Set();   // 判決文の一覧・本文（キー→本文）・読み込み済みファイル
+let QATEXT = null, QAART = null;   // 質疑応答・文書回答の本文、条文→事例の索引（scripts/fetch_nta_qa.py が作る）
+const isQA = (x) => x.type === 'qa_shitsugi' || x.type === 'qa_bunsho';
+const isHanketsu = (x) => x.type === 'sosho_kazei' || x.type === 'sosho_choshu';
+const QA_ZEIHO = { '所得税': '所得税法関係', '源泉所得税': '所得税法関係', '譲渡所得': '所得税法関係', '譲渡・山林所得': '所得税法関係', '法定調書': '所得税法関係',
+  '相続税・贈与税': '相続税法関係', '相続税': '相続税法関係', '贈与税': '相続税法関係', '財産の評価': '相続税法関係', '財産評価': '相続税法関係',
+  '法人税': '法人税法関係', '消費税': '消費税法関係', '印紙税': '印紙税法関係' };
 let ARTIDX = null;   // 条文→判決の索引（artidx.json。scripts/build_hanrei_artidx.py が作る）
 let ART = null;   // 条文画面から来たときの絞り込み { law:'法人税法', jo:'34', re:RegExp, label:'法人税法 第34条' }
 
@@ -94,14 +100,14 @@ function fullSnippet(t, w) {
 
 function hay(x) {
   if (!x._h) {
-    x._h = nz([x.title, x.zeiho, x.bunrui, x.court, x.kekka, x.shu, (x.tags || []).join(' ')].join(' '));
+    x._h = nz([x.title, x.zeiho, x.bunrui, x.court, x.kekka, x.shu, x.zei, x.sec, x.refs, x.dept, (x.tags || []).join(' ')].join(' '));
   }
   return x._h;
 }
 
 async function search() {
   words = nz($('#q').value).split(/[\s　]+/).filter(Boolean);
-  const types = new Set([$('#tS').checked && 'saiketsu', $('#tK').checked && 'sosho_kazei', $('#tC').checked && 'sosho_choshu'].filter(Boolean));
+  const types = new Set([$('#tQ').checked && 'qa_shitsugi', $('#tB').checked && 'qa_bunsho', $('#tS').checked && 'saiketsu', $('#tK').checked && 'sosho_kazei', $('#tC').checked && 'sosho_choshu'].filter(Boolean));
   const zeiho = $('#zeiho').value;
   const years = Number($('#period').value || 0);
   const since = years ? `${new Date().getFullYear() - years}-01-01` : '';
@@ -110,6 +116,17 @@ async function search() {
   if (ART && (types.has('sosho_kazei') || types.has('sosho_choshu'))) {
     if (!ARTIDX) { try { ARTIDX = await getJSON('data/hanrei/artidx.json'); } catch (e) { ARTIDX = { keys: [], idx: {} }; } }
     artSet = new Set((((ARTIDX.idx || {})[ART.law] || {})[ART.jo] || []).map((i) => ARTIDX.keys[i]));
+  }
+  const hasQA = types.has('qa_shitsugi') || types.has('qa_bunsho');
+  let qaSet = null;
+  if (ART && hasQA) {
+    if (!QAART) { try { QAART = await getJSON('data/hanrei/qa_art.json'); } catch (e) { QAART = {}; } }
+    qaSet = new Set(((QAART[ART.law] || {})[ART.jo]) || []);
+  }
+  const useQA = hasQA && words.length && $('#useYoshi').checked;
+  if (useQA && !QATEXT) {
+    $('#count').textContent = '質疑応答・文書回答の本文を読み込んでいます…';
+    try { QATEXT = await getJSON('data/hanrei/qa_text.json'); } catch (e) { QATEXT = {}; }
   }
   const useYoshi = (ART || ($('#useYoshi').checked && words.length)) && types.has('saiketsu');
   if (useYoshi && !YOSHI) {
@@ -123,7 +140,9 @@ async function search() {
     if (zeiho && x.zeiho !== zeiho) return false;
     if (since && (!x.date || x.date < since)) return false;
     x._inYoshi = false; x._artSnip = ''; x._inFull = '';
-    if (ART && x.type !== 'saiketsu') {
+    if (ART && isQA(x)) {
+      if (!qaSet || !qaSet.has(x.id)) return false;
+    } else if (ART && x.type !== 'saiketsu') {
       if (!artSet || !artSet.has(fkey(x))) return false;
     } else if (ART) {
       const yt = (YOSHI && YOSHI[x.id]) || '';
@@ -135,10 +154,12 @@ async function search() {
     if (!words.length) return true;
     const h = hay(x);
     const y = useYoshi && x.type === 'saiketsu' ? nz(YOSHI[x.id] || '') : '';
-    const f = useFull && x.type !== 'saiketsu' ? FULL[fkey(x)] || '' : '';
+    const f = useFull && isHanketsu(x) ? FULL[fkey(x)] || '' : '';
+    const qt = useQA && isQA(x) ? nz(QATEXT[x.id] || '') : '';
     for (const w of words) {
       if (h.includes(w)) continue;
       if (y && y.includes(w)) { x._inYoshi = true; continue; }
+      if (qt && qt.includes(w)) { x._inYoshi = true; continue; }
       if (f && f.includes(w)) { if (!x._inFull) x._inFull = fullSnippet(f, w); continue; }
       return false;
     }
@@ -150,9 +171,9 @@ async function search() {
   $('#artBar').hidden = !ART;
   if (ART) $('#artLabel').textContent = ART.label;
   $('#count').textContent = ART
-    ? `${ART.label} が書かれた裁決・判決：${n.toLocaleString()} 件（裁決 ${hits.filter((x) => x.type === 'saiketsu').length.toLocaleString()}・判決 ${hits.filter((x) => x.type !== 'saiketsu').length.toLocaleString()}／新しい順）`
+    ? `${ART.label} に関するもの：${n.toLocaleString()} 件（${breakdown()}）`
     : words.length || zeiho || since
-    ? `${n.toLocaleString()} 件見つかりました（新しい順）`
+    ? `${n.toLocaleString()} 件見つかりました（${breakdown()}）`
     : `全 ${n.toLocaleString()} 件（新しい順）。キーワードを入れて絞り込んでください。`;
   more();
   const u = new URLSearchParams();
@@ -162,7 +183,24 @@ async function search() {
   history.replaceState(null, '', u.toString() ? `?${u}` : location.pathname);
 }
 
+function breakdown() {
+  const c = (f) => hits.filter(f).length.toLocaleString();
+  return `質疑応答 ${c((x) => x.type === 'qa_shitsugi')}・文書回答 ${c((x) => x.type === 'qa_bunsho')}・裁決 ${c((x) => x.type === 'saiketsu')}・判決 ${c(isHanketsu)}`;
+}
+
 function card(x) {
+  if (isQA(x)) {
+    const q = x.type === 'qa_shitsugi';
+    const t = x._inYoshi && QATEXT && QATEXT[x.id];
+    const sn = t ? words.map((w) => snippet(t, w)).find(Boolean) : '';
+    return `<div class="hItem ${q ? 'q' : 'b'}">
+      <div class="hMeta"><span class="hBadge">${q ? '質疑応答' : '文書回答'}</span><span>${esc(x.zei)}${x.sec ? '／' + esc(x.sec) : ''}</span>
+        <span>${esc(x.date_s)}</span>${x.dept ? `<span>${esc(x.dept)}</span>` : ''}</div>
+      <div class="hText">${hl(x.title)}</div>
+      ${x.refs ? `<div class="hRefs"><b>関係法令通達</b>${hl(x.refs)}</div>` : ''}
+      ${sn ? `<div class="hSnip"><b>本文より</b>${hl(sn)}</div>` : ''}
+      <div class="hLinks"><a href="${esc(x.url)}" target="_blank" rel="noopener">${q ? '質疑応答事例' : '文書回答事例'}（国税庁）</a></div></div>`;
+  }
   if (x.type === 'saiketsu') {
     const y = x._inYoshi && YOSHI && YOSHI[x.id];
     const sn = (y ? words.map((w) => snippet(y, w)).find(Boolean) : '') || x._artSnip || '';
@@ -198,13 +236,18 @@ function more() {
 
 (async function boot() {
   try {
-    [ITEMS, META] = await Promise.all([getJSON('data/hanrei/items.json'), getJSON('data/hanrei/meta.json')]);
+    let qa;
+    [ITEMS, META, qa] = await Promise.all([getJSON('data/hanrei/items.json'), getJSON('data/hanrei/meta.json'),
+      getJSON('data/hanrei/qa_items.json').catch(() => [])]);
+    // 質疑応答・文書回答を先頭に置く（質疑応答には事例ごとの日付が無いため。文書回答は新しい順）
+    qa.forEach((x) => { x.zeiho = QA_ZEIHO[x.zei] || ''; });
+    ITEMS = qa.concat(ITEMS);
   } catch (e) {
     $('#lead').textContent = `データを読めませんでした：${e.message}`;
     return;
   }
   const c = META.counts;
-  $('#lead').innerHTML = `国税不服審判所の公表裁決事例 <b>${c.saiketsu.toLocaleString()}件</b>（うち要旨の本文 ${c.yoshi.toLocaleString()}件）と、
+  $('#lead').innerHTML = `${c.qa_shitsugi ? `国税庁の質疑応答事例 <b>${c.qa_shitsugi.toLocaleString()}件</b>・文書回答事例 <b>${c.qa_bunsho.toLocaleString()}件</b>、` : ''}国税不服審判所の公表裁決事例 <b>${c.saiketsu.toLocaleString()}件</b>（うち要旨の本文 ${c.yoshi.toLocaleString()}件）と、
     国税庁の税務訴訟資料 <b>${(c.sosho_kazei + c.sosho_choshu).toLocaleString()}件</b>（課税関係 ${c.sosho_kazei.toLocaleString()}・徴収関係 ${c.sosho_choshu.toLocaleString()}）を横断して探します。
     ${c.fulltext ? `判決文は ${c.fulltext.toLocaleString()}件の本文まで探せます（「判決は判決文まで探す」を付けたとき）。` : ''}
     空白で区切ると「すべてを含む」で絞り込みます。データ取得：${esc(META.fetched)}`;
@@ -215,6 +258,7 @@ function more() {
     ・ここにあるのは公開されている一次情報の目次と要旨だけです。すべての裁決・判決を網羅してはいません。<br>
     ・判決は、ふだんは目次（事件名・裁判所・日付・結果）だけを探します。「判決は判決文まで探す」を付けると、国税庁のPDFから抜き出した判決文の中身まで探します。初めての検索は読み込みに時間がかかります（期間を絞ると軽くなります）。<br>
     ・判決文は、PDFから文字を機械で抜き出したものです。改行・空白を取り除いているため、抜き出しの表示は読みにくいことがあります。正確な内容はPDFで確かめてください。<br>
+    ・質疑応答事例は、照会と回答の要旨です。個々の取引の取扱いは、事実関係によって回答と異なることがあります。文書回答事例は、回答した時点の法令に基づくもので、その後の改正は反映されていません。<br>
     ・裁決は、その前提となった税制・税法が変わっている場合があります。個別の事案への当てはめは、原文と現行法令で確かめてください。<br>
     ・最高裁などの判決は、裁判所の<a href="https://www.courts.go.jp/hanrei/search1/index.html" target="_blank" rel="noopener">裁判例検索</a>でも探せます（当事者名などは記号に置き換えられています）。<br>
     ・出典：${META.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('／')}。
@@ -228,7 +272,7 @@ function more() {
   $('#artClear').onclick = () => { ART = null; search(); };
   $('#go').onclick = search;
   $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) search(); });
-  ['#tS', '#tK', '#tC', '#zeiho', '#period', '#useYoshi', '#useFull'].forEach((s) => $(s).addEventListener('change', search));
+  ['#tQ', '#tB', '#tS', '#tK', '#tC', '#zeiho', '#period', '#useYoshi', '#useFull'].forEach((s) => $(s).addEventListener('change', search));
   $('#period').addEventListener('change', fullLabel);
   getJSON('data/hanrei/fulltext/index.json').then((j) => { FIDX = j; fullLabel(); }).catch(() => { FIDX = { count: 0, files: [] }; fullLabel(); });
   $('#more').onclick = more;
