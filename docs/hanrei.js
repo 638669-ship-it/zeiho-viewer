@@ -11,6 +11,7 @@ const $ = (s) => document.querySelector(s);
 const PAGE = 50;
 let ITEMS = [], YOSHI = null, META = null, hits = [], shown = 0, words = [];
 let FIDX = null, FULL = {}, FLOADED = new Set();   // 判決文の一覧・本文（キー→本文）・読み込み済みファイル
+let ARTIDX = null;   // 条文→判決の索引（artidx.json。scripts/build_hanrei_artidx.py が作る）
 let ART = null;   // 条文画面から来たときの絞り込み { law:'法人税法', jo:'34', re:RegExp, label:'法人税法 第34条' }
 
 /* 条文での絞り込み。裁決の事例名・要旨に「法人税法第34条」のように法令名と条番号が
@@ -104,20 +105,27 @@ async function search() {
   const zeiho = $('#zeiho').value;
   const years = Number($('#period').value || 0);
   const since = years ? `${new Date().getFullYear() - years}-01-01` : '';
-  if (ART) { types.delete('sosho_kazei'); types.delete('sosho_choshu'); }  // 判決の目次には条番号が無い
+  // 条文で絞るとき、判決は「判決文にその条が書かれているか」の索引で引く
+  let artSet = null;
+  if (ART && (types.has('sosho_kazei') || types.has('sosho_choshu'))) {
+    if (!ARTIDX) { try { ARTIDX = await getJSON('data/hanrei/artidx.json'); } catch (e) { ARTIDX = { keys: [], idx: {} }; } }
+    artSet = new Set((((ARTIDX.idx || {})[ART.law] || {})[ART.jo] || []).map((i) => ARTIDX.keys[i]));
+  }
   const useYoshi = (ART || ($('#useYoshi').checked && words.length)) && types.has('saiketsu');
   if (useYoshi && !YOSHI) {
     $('#count').textContent = '要旨の本文を読み込んでいます…';
     try { YOSHI = await getJSON('data/hanrei/yoshi.json'); } catch (e) { YOSHI = {}; }
   }
-  const useFull = !ART && words.length && $('#useFull').checked && (types.has('sosho_kazei') || types.has('sosho_choshu'));
+  const useFull = words.length && $('#useFull').checked && (types.has('sosho_kazei') || types.has('sosho_choshu'));
   if (useFull) await loadFull();
   hits = ITEMS.filter((x) => {
     if (!types.has(x.type)) return false;
     if (zeiho && x.zeiho !== zeiho) return false;
     if (since && (!x.date || x.date < since)) return false;
     x._inYoshi = false; x._artSnip = ''; x._inFull = '';
-    if (ART) {
+    if (ART && x.type !== 'saiketsu') {
+      if (!artSet || !artSet.has(fkey(x))) return false;
+    } else if (ART) {
       const yt = (YOSHI && YOSHI[x.id]) || '';
       const mt = ART.re.exec(x.title), my = mt ? null : ART.re.exec(yt);
       if (!mt && !my) return false;
@@ -142,7 +150,7 @@ async function search() {
   $('#artBar').hidden = !ART;
   if (ART) $('#artLabel').textContent = ART.label;
   $('#count').textContent = ART
-    ? `${ART.label} が書かれた裁決：${n.toLocaleString()} 件（新しい順）`
+    ? `${ART.label} が書かれた裁決・判決：${n.toLocaleString()} 件（裁決 ${hits.filter((x) => x.type === 'saiketsu').length.toLocaleString()}・判決 ${hits.filter((x) => x.type !== 'saiketsu').length.toLocaleString()}／新しい順）`
     : words.length || zeiho || since
     ? `${n.toLocaleString()} 件見つかりました（新しい順）`
     : `全 ${n.toLocaleString()} 件（新しい順）。キーワードを入れて絞り込んでください。`;
@@ -176,6 +184,7 @@ function card(x) {
       ${x.joso ? `<span>上訴：${esc(x.joso)}</span>` : ''}<span>順号 ${esc(x.jun)}</span></div>
     <div class="hText">${hl(x.title)}</div>
     ${x._inFull ? `<div class="hSnip"><b>判決文より</b>${hl(x._inFull)}</div>` : ''}
+    ${ART && !x._inFull ? `<div class="hSnip"><b>判決文に ${esc(ART.label)} の記載があります</b></div>` : ''}
     <div class="hLinks"><a href="${esc(x.url)}" target="_blank" rel="noopener">判決文（PDF・国税庁）</a></div></div>`;
 }
 

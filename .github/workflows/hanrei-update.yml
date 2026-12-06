@@ -41,6 +41,10 @@ jobs:
         run: |
           set -o pipefail
           python scripts/fetch_hanrei_text.py --minutes 270 2>&1 | tee -a hanrei.log
+      - name: 条文の索引を作る
+        run: |
+          set -o pipefail
+          python scripts/build_hanrei_artidx.py 2>&1 | tee -a hanrei.log
       - name: 結果をまとめに出す
         if: always()
         run: |
