@@ -273,10 +273,12 @@ def main():
 
     # 文書回答事例は、前回までに取った本文を使い回す
     have = {}
+    old_urls = {}
     try:
         old_items = json.load(open(os.path.join(ROOT, 'qa_items.json'), encoding='utf-8'))
         old_text = json.load(open(os.path.join(ROOT, 'qa_text.json'), encoding='utf-8'))
         for o in old_items:
+            old_urls[o['url']] = o
             if old_text.get(o['id']):
                 have[o['url']] = {'text': old_text[o['id']],
                                   'meta': {k: o.get(k, '') for k in ('title', 'refs', 'date', 'date_s', 'dept')}}
@@ -316,6 +318,21 @@ def main():
     print(f'質疑応答事例 {ns} 件／文書回答事例 {nb} 件／個別通達 {nk} 件／本文なし {notext} 件／質疑応答で関係法令通達の欄なし {norefs} 件／'
           f'条文と事例の組 {sum(len(v) for d in art.values() for v in d.values())}／'
           f'一覧 {b1 / 1e6:.2f}MB・本文 {b2 / 1e6:.2f}MB・索引 {b3 / 1e6:.2f}MB（{(time.time() - t0) / 60:.0f}分）')
+
+    # 前回からの増減（毎月の更新で、何が新しく載ったかを記録に残す）
+    names = {'qa_shitsugi': '質疑応答事例', 'qa_bunsho': '文書回答事例', 'qa_kobetsu': '個別通達'}
+    now_urls = {x['url']: x for x in items}
+    added = [x for u, x in now_urls.items() if u not in old_urls]
+    gone = [o for u, o in old_urls.items() if u not in now_urls]
+    if old_urls:
+        for t, nm in names.items():
+            a = [x for x in added if x['type'] == t]
+            g = [o for o in gone if o['type'] == t]
+            print(f'前回から：{nm} 新しく載った {len(a)} 件・無くなった {len(g)} 件')
+            for x in a[:20]:
+                print(f'  ＋ {x["title"][:60]}')
+            for o in g[:20]:
+                print(f'  － {o["title"][:60]}')
 
     if CACHE is None:
         mp = os.path.join(ROOT, 'meta.json')

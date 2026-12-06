@@ -1,9 +1,9 @@
-name: 裁決・判決の一覧を更新
+name: 裁決・判決・質疑応答・文書回答・個別通達の更新
 
 # 国税不服審判所（公表裁決事例・要旨）と国税庁（税務訴訟資料）の目次を集めて
 # docs/data/hanrei/ を作り直す。scripts/fetch_hanrei.py を参照。
 # 続けて、判決PDFから判決文を抜き出す（scripts/fetch_hanrei_text.py。2回目以降は新しい判決だけ）。
-# さらに、国税庁の質疑応答事例・文書回答事例を集める（scripts/fetch_nta_qa.py）。
+# さらに、国税庁の質疑応答事例・文書回答事例・個別通達を集める（scripts/fetch_nta_qa.py）。
 # 条文の月次更新（update.yml「月次更新チェック」、毎月2日 05:00 JST）が終わったら、続けて動く
 # （2026-12-06 所長指示「月1の条文バージョンアップのときに一緒に」）。手動でも回せる。
 # 定期実行ではないため、60日間動きがないと止められる仕組みの対象にもならない。
@@ -46,8 +46,8 @@ jobs:
         run: |
           set -o pipefail
           python scripts/build_hanrei_artidx.py 2>&1 | tee -a hanrei.log
-      - name: 質疑応答事例・文書回答事例を集める
-        # 質疑応答事例は毎回取り直す（約50分）。文書回答事例は新しいものだけ
+      - name: 質疑応答事例・文書回答事例・個別通達を集める
+        # 質疑応答事例は毎回取り直す（約50分）。文書回答事例・個別通達は新しく載ったものだけ取る。前回からの増減を記録に出す
         run: |
           set -o pipefail
           python scripts/fetch_nta_qa.py 2>&1 | tee -a hanrei.log
@@ -55,9 +55,9 @@ jobs:
         if: always()
         run: |
           {
-            echo '## 裁決・判決の一覧'
+            echo '## 裁決・判決・質疑応答・文書回答・個別通達'
             echo '```'
-            tail -n 40 hanrei.log || true
+            tail -n 80 hanrei.log || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: 変わっていれば保存する
@@ -67,7 +67,7 @@ jobs:
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add docs/data/hanrei
           if git diff --cached --quiet; then echo '変更なし'; exit 0; fi
-          git commit -m '裁決・判決の一覧を更新（自動）'
+          git commit -m '裁決・判決・質疑応答・文書回答・個別通達を更新（自動）'
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
       - name: 公開ページの圧縮を確かめる（記録だけ）
@@ -80,7 +80,7 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const title = '裁決・判決の更新が失敗しています';
+            const title = '裁決・判決・質疑応答・文書回答・個別通達の更新が失敗しています';
             const url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = `**${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC の実行が失敗しました。**\n\n- 実行ログ： ${url}\n- 公開中の裁決・判決のデータは、前回のまま残っています。`;
             const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'hanrei-update' });
