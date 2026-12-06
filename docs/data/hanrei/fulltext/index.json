@@ -1,0 +1,145 @@
+{
+ "count": 3937,
+ "bytes": 164563942,
+ "files": [
+  {
+   "name": "2024-1.json",
+   "year": "2024",
+   "count": 185,
+   "bytes": 7687751
+  },
+  {
+   "name": "2023-1.json",
+   "year": "2023",
+   "count": 139,
+   "bytes": 6874580
+  },
+  {
+   "name": "2022-1.json",
+   "year": "2022",
+   "count": 178,
+   "bytes": 6887446
+  },
+  {
+   "name": "2021-1.json",
+   "year": "2021",
+   "count": 182,
+   "bytes": 7736819
+  },
+  {
+   "name": "2020-1.json",
+   "year": "2020",
+   "count": 172,
+   "bytes": 9709498
+  },
+  {
+   "name": "2019-1.json",
+   "year": "2019",
+   "count": 170,
+   "bytes": 8825854
+  },
+  {
+   "name": "2018-1.json",
+   "year": "2018",
+   "count": 162,
+   "bytes": 6482217
+  },
+  {
+   "name": "2017-1.json",
+   "year": "2017",
+   "count": 212,
+   "bytes": 8245813
+  },
+  {
+   "name": "2016-1.json",
+   "year": "2016",
+   "count": 214,
+   "bytes": 9079962
+  },
+  {
+   "name": "2015-1.json",
+   "year": "2015",
+   "count": 239,
+   "bytes": 11777944
+  },
+  {
+   "name": "2014-1.json",
+   "year": "2014",
+   "count": 246,
+   "bytes": 11790253
+  },
+  {
+   "name": "2013-1.json",
+   "year": "2013",
+   "count": 300,
+   "bytes": 11764248
+  },
+  {
+   "name": "2012-1.json",
+   "year": "2012",
+   "count": 355,
+   "bytes": 12736000
+  },
+  {
+   "name": "2011-1.json",
+   "year": "2011",
+   "count": 322,
+   "bytes": 13010676
+  },
+  {
+   "name": "2010-1.json",
+   "year": "2010",
+   "count": 307,
+   "bytes": 10125864
+  },
+  {
+   "name": "2009-1.json",
+   "year": "2009",
+   "count": 298,
+   "bytes": 10456687
+  },
+  {
+   "name": "2008-1.json",
+   "year": "2008",
+   "count": 255,
+   "bytes": 11370514
+  },
+  {
+   "name": "2007-1.json",
+   "year": "2007",
+   "count": 1,
+   "bytes": 1816
+  }
+ ],
+ "failed": [
+  [
+   "kazei/2011/pdf/12366.pdf",
+   "PDFではありません"
+  ],
+  [
+   "kazei/2011/pdf/12367.pdf",
+   "PDFではありません"
+  ],
+  [
+   "kazei/2011/pdf/12368.pdf",
+   "PDFではありません"
+  ],
+  [
+   "kazei/2011/pdf/12369.pdf",
+   "PDFではありません"
+  ],
+  [
+   "kazei/2011/pdf/12370.pdf",
+   "PDFではありません"
+  ],
+  [
+   "kazei/2011/pdf/12371.pdf",
+   "PDFではありません"
+  ],
+  [
+   "kazei/2011/pdf/12372.pdf",
+   "PDFではありません"
+  ]
+ ],
+ "note": "判決文はNFKC・小文字・空白除去で保存。出典：国税庁ホームページ 税務訴訟資料"
+}
