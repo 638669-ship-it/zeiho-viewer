@@ -3,10 +3,13 @@ name: 裁決・判決の一覧を更新
 # 国税不服審判所（公表裁決事例・要旨）と国税庁（税務訴訟資料）の目次を集めて
 # docs/data/hanrei/ を作り直す。scripts/fetch_hanrei.py を参照。
 # 続けて、判決PDFから判決文を抜き出す（scripts/fetch_hanrei_text.py。2回目以降は新しい判決だけ）。
-# 毎月3日 05:30 JST（UTC 前日20:30）。手動でも回せる。
+# 条文の月次更新（update.yml「月次更新チェック」、毎月2日 05:00 JST）が終わったら、続けて動く
+# （2026-12-06 所長指示「月1の条文バージョンアップのときに一緒に」）。手動でも回せる。
+# 定期実行ではないため、60日間動きがないと止められる仕組みの対象にもならない。
 on:
-  schedule:
-    - cron: '30 20 2 * *'
+  workflow_run:
+    workflows: ['月次更新チェック']
+    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -19,6 +22,7 @@ jobs:
     timeout-minutes: 340
     permissions:
       contents: write
+      issues: write   # 失敗を Issue で知らせる（条文の月次更新と同じ方法。オーナー宛にメールが届く）
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,10 +33,14 @@ jobs:
           pip install --quiet beautifulsoup4
           sudo apt-get install -y -qq poppler-utils >/dev/null
       - name: 一覧を集める
-        run: python scripts/fetch_hanrei.py 2>&1 | tee hanrei.log
+        run: |
+          set -o pipefail
+          python scripts/fetch_hanrei.py 2>&1 | tee hanrei.log
       - name: 判決文を抜き出す
         # 初回は約2時間半かかる。4時間半で打ち切り、残りは次の実行で続きから取る
-        run: python scripts/fetch_hanrei_text.py --minutes 270 2>&1 | tee -a hanrei.log
+        run: |
+          set -o pipefail
+          python scripts/fetch_hanrei_text.py --minutes 270 2>&1 | tee -a hanrei.log
       - name: 結果をまとめに出す
         if: always()
         run: |
@@ -57,3 +65,20 @@ jobs:
         continue-on-error: true
         run: |
           curl -sI -H 'Accept-Encoding: gzip' https://638669-ship-it.github.io/zeiho-viewer/data/hanrei/items.json | grep -iE '^(HTTP|content-encoding|content-length)' || true
+      - name: 失敗したら Issue を立てて知らせる
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '裁決・判決の更新が失敗しています';
+            const url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `**${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC の実行が失敗しました。**\n\n- 実行ログ： ${url}\n- 公開中の裁決・判決のデータは、前回のまま残っています。`;
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'hanrei-update' });
+            if (open.length) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: open[0].number, body });
+            } else {
+              try {
+                await github.rest.issues.createLabel({ ...context.repo, name: 'hanrei-update', color: '4B2A7B', description: '裁決・判決の更新の失敗通知' });
+              } catch (e) { /* 既にある */ }
+              await github.rest.issues.create({ ...context.repo, title, body, labels: ['hanrei-update'] });
+            }
