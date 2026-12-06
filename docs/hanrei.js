@@ -3,11 +3,14 @@
  *   items.json … 裁決（公表裁決事例の目次）と判決（税務訴訟資料の目次）
  *   yoshi.json … 裁決の「要旨」本文（id → 本文）。要旨まで探すときだけ読み込む
  *   meta.json  … 取得日時・件数・出典
+ *   fulltext/  … 判決文（scripts/fetch_hanrei_text.py が作る）。index.json と年ごとのファイル。
+ *                「判決文まで探す」を付けて探したときだけ、選んだ期間のファイルを読み込む
  */
 'use strict';
 const $ = (s) => document.querySelector(s);
 const PAGE = 50;
 let ITEMS = [], YOSHI = null, META = null, hits = [], shown = 0, words = [];
+let FIDX = null, FULL = {}, FLOADED = new Set();   // 判決文の一覧・本文（キー→本文）・読み込み済みファイル
 let ART = null;   // 条文画面から来たときの絞り込み { law:'法人税法', jo:'34', re:RegExp, label:'法人税法 第34条' }
 
 /* 条文での絞り込み。裁決の事例名・要旨に「法人税法第34条」のように法令名と条番号が
@@ -53,6 +56,41 @@ function snippet(text, w) {
   return (s > 0 ? '…' : '') + t.slice(s, e) + (e < t.length ? '…' : '');
 }
 
+// 判決のキー（fetch_hanrei_text.py と同じ作り方）
+const fkey = (x) => (x.url || '').split('soshoshiryo/')[1] || '';
+const sinceYear = () => { const y = Number($('#period').value || 0); return y ? new Date().getFullYear() - y : 0; };
+const fullFiles = () => (FIDX ? FIDX.files.filter((f) => !sinceYear() || Number(f.year) >= sinceYear()) : []);
+
+// 「判決文まで探す」の横に、読み込む量を出す
+function fullLabel() {
+  const el = $('#fullSize');
+  if (!el) return;
+  if (!FIDX || !FIDX.count) { el.textContent = '（準備中）'; return; }
+  const fs = fullFiles(), need = fs.filter((f) => !FLOADED.has(f.name));
+  const n = fs.reduce((a, f) => a + f.count, 0), mb = need.reduce((a, f) => a + f.bytes, 0) / 1e6;
+  el.textContent = need.length ? `（${n.toLocaleString()}件分・データ量 約${Math.ceil(mb)}MB）` : `（${n.toLocaleString()}件分・読み込み済み）`;
+}
+
+async function loadFull() {
+  if (!FIDX) { try { FIDX = await getJSON('data/hanrei/fulltext/index.json'); } catch (e) { FIDX = { count: 0, files: [] }; } }
+  const need = fullFiles().filter((f) => !FLOADED.has(f.name));
+  for (let i = 0; i < need.length; i++) {
+    $('#count').textContent = `判決文を読み込んでいます…（${i + 1}／${need.length}）`;
+    const r = await fetch(`data/hanrei/fulltext/${need[i].name}`);
+    if (!r.ok) continue;
+    Object.assign(FULL, await r.json());
+    FLOADED.add(need[i].name);
+  }
+  fullLabel();
+}
+
+function fullSnippet(t, w) {
+  const i = t.indexOf(w);
+  if (i < 0) return '';
+  const s = Math.max(0, i - 60), e = Math.min(t.length, i + w.length + 90);
+  return (s > 0 ? '…' : '') + t.slice(s, e) + (e < t.length ? '…' : '');
+}
+
 function hay(x) {
   if (!x._h) {
     x._h = nz([x.title, x.zeiho, x.bunrui, x.court, x.kekka, x.shu, (x.tags || []).join(' ')].join(' '));
@@ -72,11 +110,13 @@ async function search() {
     $('#count').textContent = '要旨の本文を読み込んでいます…';
     try { YOSHI = await getJSON('data/hanrei/yoshi.json'); } catch (e) { YOSHI = {}; }
   }
+  const useFull = !ART && words.length && $('#useFull').checked && (types.has('sosho_kazei') || types.has('sosho_choshu'));
+  if (useFull) await loadFull();
   hits = ITEMS.filter((x) => {
     if (!types.has(x.type)) return false;
     if (zeiho && x.zeiho !== zeiho) return false;
     if (since && (!x.date || x.date < since)) return false;
-    x._inYoshi = false; x._artSnip = '';
+    x._inYoshi = false; x._artSnip = ''; x._inFull = '';
     if (ART) {
       const yt = (YOSHI && YOSHI[x.id]) || '';
       const mt = ART.re.exec(x.title), my = mt ? null : ART.re.exec(yt);
@@ -87,9 +127,11 @@ async function search() {
     if (!words.length) return true;
     const h = hay(x);
     const y = useYoshi && x.type === 'saiketsu' ? nz(YOSHI[x.id] || '') : '';
+    const f = useFull && x.type !== 'saiketsu' ? FULL[fkey(x)] || '' : '';
     for (const w of words) {
       if (h.includes(w)) continue;
       if (y && y.includes(w)) { x._inYoshi = true; continue; }
+      if (f && f.includes(w)) { if (!x._inFull) x._inFull = fullSnippet(f, w); continue; }
       return false;
     }
     return true;
@@ -133,6 +175,7 @@ function card(x) {
       <span>${esc(x.court)}</span><span class="hKekka">${esc(x.kekka)}</span>
       ${x.joso ? `<span>上訴：${esc(x.joso)}</span>` : ''}<span>順号 ${esc(x.jun)}</span></div>
     <div class="hText">${hl(x.title)}</div>
+    ${x._inFull ? `<div class="hSnip"><b>判決文より</b>${hl(x._inFull)}</div>` : ''}
     <div class="hLinks"><a href="${esc(x.url)}" target="_blank" rel="noopener">判決文（PDF・国税庁）</a></div></div>`;
 }
 
@@ -154,13 +197,15 @@ function more() {
   const c = META.counts;
   $('#lead').innerHTML = `国税不服審判所の公表裁決事例 <b>${c.saiketsu.toLocaleString()}件</b>（うち要旨の本文 ${c.yoshi.toLocaleString()}件）と、
     国税庁の税務訴訟資料 <b>${(c.sosho_kazei + c.sosho_choshu).toLocaleString()}件</b>（課税関係 ${c.sosho_kazei.toLocaleString()}・徴収関係 ${c.sosho_choshu.toLocaleString()}）を横断して探します。
+    ${c.fulltext ? `判決文は ${c.fulltext.toLocaleString()}件の本文まで探せます（「判決は判決文まで探す」を付けたとき）。` : ''}
     空白で区切ると「すべてを含む」で絞り込みます。データ取得：${esc(META.fetched)}`;
   const zs = [...new Set(ITEMS.filter((x) => x.type === 'saiketsu').map((x) => x.zeiho).filter(Boolean))];
   $('#zeiho').insertAdjacentHTML('beforeend', zs.map((z) => `<option>${esc(z)}</option>`).join(''));
   $('#note').innerHTML = `
     <b>ご注意</b><br>
     ・ここにあるのは公開されている一次情報の目次と要旨だけです。すべての裁決・判決を網羅してはいません。<br>
-    ・判決は目次（事件名・裁判所・日付・結果）だけを探します。判決文の中身は、PDFを開いて確かめてください。<br>
+    ・判決は、ふだんは目次（事件名・裁判所・日付・結果）だけを探します。「判決は判決文まで探す」を付けると、国税庁のPDFから抜き出した判決文の中身まで探します。初めての検索は読み込みに時間がかかります（期間を絞ると軽くなります）。<br>
+    ・判決文は、PDFから文字を機械で抜き出したものです。改行・空白を取り除いているため、抜き出しの表示は読みにくいことがあります。正確な内容はPDFで確かめてください。<br>
     ・裁決は、その前提となった税制・税法が変わっている場合があります。個別の事案への当てはめは、原文と現行法令で確かめてください。<br>
     ・最高裁などの判決は、裁判所の<a href="https://www.courts.go.jp/hanrei/search1/index.html" target="_blank" rel="noopener">裁判例検索</a>でも探せます（当事者名などは記号に置き換えられています）。<br>
     ・出典：${META.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('／')}。
@@ -174,7 +219,9 @@ function more() {
   $('#artClear').onclick = () => { ART = null; search(); };
   $('#go').onclick = search;
   $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) search(); });
-  ['#tS', '#tK', '#tC', '#zeiho', '#period', '#useYoshi'].forEach((s) => $(s).addEventListener('change', search));
+  ['#tS', '#tK', '#tC', '#zeiho', '#period', '#useYoshi', '#useFull'].forEach((s) => $(s).addEventListener('change', search));
+  $('#period').addEventListener('change', fullLabel);
+  getJSON('data/hanrei/fulltext/index.json').then((j) => { FIDX = j; fullLabel(); }).catch(() => { FIDX = { count: 0, files: [] }; fullLabel(); });
   $('#more').onclick = more;
   search();
 })();

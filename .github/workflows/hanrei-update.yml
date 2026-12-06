@@ -2,6 +2,7 @@ name: 裁決・判決の一覧を更新
 
 # 国税不服審判所（公表裁決事例・要旨）と国税庁（税務訴訟資料）の目次を集めて
 # docs/data/hanrei/ を作り直す。scripts/fetch_hanrei.py を参照。
+# 続けて、判決PDFから判決文を抜き出す（scripts/fetch_hanrei_text.py。2回目以降は新しい判決だけ）。
 # 毎月3日 05:30 JST（UTC 前日20:30）。手動でも回せる。
 on:
   schedule:
@@ -15,7 +16,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 340
     permissions:
       contents: write
     steps:
@@ -24,9 +25,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: 依存を入れる
-        run: pip install --quiet beautifulsoup4
+        run: |
+          pip install --quiet beautifulsoup4
+          sudo apt-get install -y -qq poppler-utils >/dev/null
       - name: 一覧を集める
         run: python scripts/fetch_hanrei.py 2>&1 | tee hanrei.log
+      - name: 判決文を抜き出す
+        # 初回は約2時間半かかる。4時間半で打ち切り、残りは次の実行で続きから取る
+        run: python scripts/fetch_hanrei_text.py --minutes 270 2>&1 | tee -a hanrei.log
       - name: 結果をまとめに出す
         if: always()
         run: |
@@ -37,6 +43,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: 変わっていれば保存する
+        if: always()
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
@@ -45,3 +52,8 @@ jobs:
           git commit -m '裁決・判決の一覧を更新（自動）'
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
+      - name: 公開ページの圧縮を確かめる（記録だけ）
+        if: always()
+        continue-on-error: true
+        run: |
+          curl -sI -H 'Accept-Encoding: gzip' https://638669-ship-it.github.io/zeiho-viewer/data/hanrei/items.json | grep -iE '^(HTTP|content-encoding|content-length)' || true
