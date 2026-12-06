@@ -1,0 +1,18 @@
+name: 国税庁ページの下見（一時）
+on:
+  push:
+    branches: [nta-probe]
+    paths: ['probe/get.py']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 probe/get.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add probe/html && git commit -q -m '下見の結果' && git push
